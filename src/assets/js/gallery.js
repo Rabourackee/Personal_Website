@@ -529,13 +529,18 @@ async function init() {
   };
   // the ceiling's coffers: a beam over every line of the grid. Shown only from below (see frame()).
   const coffers = new THREE.Group();
-  for (let k = 0; k <= N; k++) {
-    const at = -HALF + k * M;
-    const a = new THREE.Mesh(new THREE.BoxGeometry(M * N, 1.7, 0.6), wallWhite), b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, M * N), wallWhite);
-    a.position.set(0, CEIL - 0.85, at);
-    b.position.set(at, CEIL - 0.85, 0);
-    a.castShadow = b.castShadow = true;
-    coffers.add(a, b);
+  {
+    // one mesh: the beams across whole, the beams along in pieces between them, so nowhere do two
+    // beams occupy the same place (where they crossed, their undersides were one surface twice)
+    const list = [];
+    for (let k = 0; k <= N; k++) {
+      const at = -HALF + k * M;
+      list.push([0, CEIL - 0.85, at, M * N, 1.7, 0.6]);
+      for (let j = 0; j < N; j++) list.push([at, CEIL - 0.85, -HALF + (j + 0.5) * M, 0.6, 1.7, M - 0.6]);
+    }
+    const beams = new THREE.Mesh(boxes(list), wallWhite);
+    beams.castShadow = beams.receiveShadow = true; // they shade the hall, and each other
+    coffers.add(beams);
   }
   // Every coffer is a skylight ([column, row] of the grid). The beams between them throw a grid of
   // shadow, and the sun comes down between the beams: its patch lands about one block east and
@@ -578,7 +583,7 @@ async function init() {
     geo.setAttribute("iGain", new THREE.InstancedBufferAttribute(new Float32Array(gain), 1));
     geo.instanceCount = gain.length;
     const material = new THREE.ShaderMaterial({
-      uniforms: { uDir: { value: new THREE.Vector3(DOWN.x, -1, DOWN.z) }, uLen: { value: shaftTop }, uGain: shaftGain, uTime: shaftTime, uDarkMin: { value: new THREE.Vector3(TH.x0, -1, TH.z0) }, uDarkMax: shaftDark },
+      uniforms: { uDir: { value: new THREE.Vector3(DOWN.x, -1, DOWN.z) }, uLen: { value: shaftTop }, uGain: shaftGain, uTime: shaftTime, uDarkMin: { value: new THREE.Vector3(TH.x0, -1, TH.z0) }, uDarkMax: shaftDark, uWellMin: { value: new THREE.Vector3(CON.x - M / 2 - 0.3, WELL, CON.z - M / 2 - 0.3) }, uWellMax: { value: new THREE.Vector3(CON.x + M / 2 + 0.3, CEIL + 1, CON.z + M / 2 + 0.3) } },
       vertexShader: `
         attribute vec3 iAt; attribute vec2 iSize; attribute float iGain;
         uniform vec3 uDir; uniform float uLen;
@@ -589,7 +594,7 @@ async function init() {
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: `
-        uniform float uGain; uniform float uTime; uniform vec3 uDarkMin; uniform vec3 uDarkMax;
+        uniform float uGain; uniform float uTime; uniform vec3 uDir; uniform vec3 uDarkMin; uniform vec3 uDarkMax; uniform vec3 uWellMin; uniform vec3 uWellMax;
         varying float vT; varying vec3 vN; varying vec3 vW; varying float vGain;
         float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float noise(vec3 x) {
@@ -597,8 +602,17 @@ async function init() {
           return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
                      mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
         }
+        // Is p inside the box (mn to mx), or does the way from p up towards the sun pass through it?
+        // Then the sun does not reach p: the air there is not lit. Worked out exactly, as a ray against
+        // the box (testing a few heights along the way was tried: it left the shadow's edge in steps).
+        bool shaded(vec3 p, vec3 mn, vec3 mx) {
+          vec3 d = vec3(-uDir.x, 1.0, -uDir.z);
+          vec3 a = (mn - p) / d, b = (mx - p) / d, lo = min(a, b), hi = max(a, b);
+          return min(min(hi.x, hi.y), hi.z) >= max(max(lo.x, lo.y), max(lo.z, 0.0));
+        }
         void main() {
-          if (all(greaterThan(vW, uDarkMin)) && all(lessThan(vW, uDarkMax))) discard;
+          // no lit air inside the theater or the well over the console, nor in their shadow
+          if (shaded(vW, uDarkMin, uDarkMax) || shaded(vW, uWellMin, uWellMax)) discard;
           vec3 v = normalize(cameraPosition - vW);
           float facing = abs(dot(normalize(vN), v));
           float along = mix(1.0, 0.45, vT) * smoothstep(1.0, 0.85, vT);
@@ -658,9 +672,12 @@ async function init() {
     m.userData.wall = true;
     pickables.push(m);
     // Each wall its own massing, large, from the line under the ceiling's beams down.
-    const bars = massing(wi * 7 + 3, -HALF, HALF, 8, CEIL - 1.7, 2 * G, { runs: 6, w: [6, 12], h: [3, 6], steps: [3, 6], out: [1.4, 3.2], slabs: 3, frames: 2 });
+    // (a quarter of a module off the blocks' grid, and standing 4 cm clear of the wall's plane: on
+    // the grid and against the wall, their faces fell exactly on the faces of the towers at the hall's
+    // edge, the same surface twice, which flickers)
+    const bars = massing(wi * 7 + 3, -HALF + G / 4, HALF - G / 4, 8, CEIL - 1.7, 2 * G, { runs: 6, w: [6, 12], h: [3, 6], steps: [3, 6], out: [1.4, 3.2], slabs: 3, frames: 2 });
     const inst = new THREE.Mesh(
-      boxes(bars.map((b) => [d.x * (HALF - b.out / 2) + along.x * b.u, (b.y0 + b.y1) / 2, d.z * (HALF - b.out / 2) + along.z * b.u, d.x ? b.out : b.w, b.y1 - b.y0, d.x ? b.w : b.out])),
+      boxes(bars.map((b) => [d.x * (HALF - 0.04 - b.out / 2) + along.x * b.u, (b.y0 + b.y1) / 2, d.z * (HALF - 0.04 - b.out / 2) + along.z * b.u, d.x ? b.out : b.w, b.y1 - b.y0, d.x ? b.w : b.out])),
       wallWhite
     );
     inst.castShadow = inst.receiveShadow = true;
@@ -1488,9 +1505,12 @@ async function init() {
     // every other coffer. The sky's light falls straight down it onto the console (`lamp`, far above
     // the ceiling, so the well's walls shape its light), and the air under the well is lit.
     {
-      const foot = CON.y + DAIS.n * DAIS.rise, tall = CEIL - WELL;
+      // The walls hang from the underside of the beams (not from the ceiling: for the beams' depth
+      // wall and beam would be the same surface twice, which flickers), and the east and west ones
+      // stop short of the north and south ones instead of running through them.
+      const foot = CON.y + DAIS.n * DAIS.rise, tall = CEIL - 1.7 - WELL;
       for (const d of DIRS) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(d.x ? 0.6 : M + 0.6, tall, d.x ? M + 0.6 : 0.6), wallWhite);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(d.x ? 0.6 : M + 0.6, tall, d.x ? M - 0.6 : 0.6), wallWhite);
         m.position.set((d.x * M) / 2, WELL + tall / 2, (d.z * M) / 2);
         m.castShadow = m.receiveShadow = true;
         m.userData.wall = true;
@@ -2529,5 +2549,5 @@ async function init() {
   const advance = (sec) => { for (let t = 0; t < sec; t += 1 / 60) { moveParts(1 / 60); turnPanels(1 / 60); } };
   // heights: the blocks as rows of metres; parts: how far up the theater is; places: sides that could take a work
   const heights = () => ROWS.map((r, j) => cells.slice(j * N, j * N + N).map((c) => (c.g ? +c.h.toFixed(1) : "x")).join(" "));
-  stage.__gx = { advance, heights, ground, clearPath, places: base.places, lost: base.lost, quarters: base.quarters, extras: extras.length, get settled() { return settled; }, get parts() { return parts.map((p) => +p.up.toFixed(2)); }, pose, works, open, close, setField, goWork, playFilm, stopFilm, goTheater, get field() { return field; }, get focus() { return focus; }, get playing() { return playing; }, get mode() { return mode; }, get busy() { return !!tween || slots.some((s) => s.anim) || parts.some((p) => p.anim) || cells.some((c) => c.anim) || stairs.some((f) => f.anim) || extras.some((e) => e.anim); } };
+  stage.__gx = { scene, advance, heights, ground, clearPath, places: base.places, lost: base.lost, quarters: base.quarters, extras: extras.length, get settled() { return settled; }, get parts() { return parts.map((p) => +p.up.toFixed(2)); }, pose, works, open, close, setField, goWork, playFilm, stopFilm, goTheater, get field() { return field; }, get focus() { return focus; }, get playing() { return playing; }, get mode() { return mode; }, get busy() { return !!tween || slots.some((s) => s.anim) || parts.some((p) => p.anim) || cells.some((c) => c.anim) || stairs.some((f) => f.anim) || extras.some((e) => e.anim); } };
 }
