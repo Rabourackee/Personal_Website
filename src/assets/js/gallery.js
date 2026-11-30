@@ -679,7 +679,7 @@ async function init() {
     "000011c2d22",
     "0c0b112221c",
     "00000221111",
-    "d0b0021c1b1",
+    "d0b0022c1b1",
     "00000111111",
     "c00cd0dd1c1",
     "000000011b1",
@@ -778,18 +778,34 @@ async function init() {
   const stepMats = [wallWhite, wallWhite, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }), wallWhite, wallWhite, wallWhite];
   // A flight of steps: plain solid steps, all one mesh. (Stepped parapets and treads standing proud
   // of their risers were both tried; the user asked for the plain monolithic flight back.)
-  function stair(i, j, d, lo, hi, w = M, off = 0) {
+  // With a second side (d2) the flight turns the corner: a second, steeper flight climbs towards
+  // that side over the half of the block nearest it, and the two meet in L-shaped steps, so one can
+  // go up either way. The near half of the foot stays as it was, the whole flight's width to walk in
+  // by. (With the second flight over the whole block the only way in was one corner.)
+  function stair(i, j, d, lo, hi, w = M, off = 0, d2 = null) {
     const c = cells[j * N + i], dir = DIRS[d], n = Math.round((hi - lo) * 10), rise = (hi - lo) * U, len = M / n;
     // along: up the flight; across: to the right of someone going up
     const box = (along, across, y0, y1, sizeAlong, sizeAcross) => [dir.x * along - dir.z * across, (y0 + y1) / 2, dir.z * along + dir.x * across, dir.x ? sizeAlong : sizeAcross, y1 - y0, dir.x ? sizeAcross : sizeAlong];
     const list = [];
-    for (let k = 1; k <= n; k++) list.push(box((-0.5 + (k - 0.5) / n) * M, off, 0, (k * rise) / n, len, w));
+    if (d2 === null) for (let k = 1; k <= n; k++) list.push(box((-0.5 + (k - 0.5) / n) * M, off, 0, (k * rise) / n, len, w));
+    else {
+      // a, b: how far across the block towards side d and towards side d2, from 0 to 1
+      const other = DIRS[d2];
+      const part = (a0, a1, b0, b1, top) => {
+        const a = ((a0 + a1) / 2 - 0.5) * M, b = ((b0 + b1) / 2 - 0.5) * M, sa = (a1 - a0) * M, sb = (b1 - b0) * M;
+        list.push([dir.x * a + other.x * b, top / 2, dir.z * a + other.z * b, dir.x ? sa : sb, top, dir.x ? sb : sa]);
+      };
+      for (let k = 1; k <= n; k++) {
+        part((k - 1) / n, k / n, 0, 0.5 + k / (2 * n), (k * rise) / n);
+        if (k > 1) part(0, (k - 1) / n, 0.5 + (k - 1) / (2 * n), 0.5 + k / (2 * n), (k * rise) / n);
+      }
+    }
     const g = new THREE.Mesh(boxes(list), wallWhite);
     g.castShadow = g.receiveShadow = true;
     g.userData.floor = true;
     pickables.push(g);
     c.g.add(g);
-    const s = { cell: c, d, dir, lo, hi, n, rise, w, off, g, up: 0, want: 0, anim: null };
+    const s = { cell: c, d, dir, d2, dir2: d2 === null ? null : DIRS[d2], lo, hi, n, rise, w, off, g, up: 0, want: 0, anim: null };
     c.stairs.push(s);
     stairs.push(s);
     return s;
@@ -806,8 +822,11 @@ async function init() {
     let h = c.h;
     for (const s of c.stairs) {
       if (s.up < 0.01) continue;
-      const dx = q.x - c.x, dz = q.z - c.z, t = (dx * s.dir.x + dz * s.dir.z) / M + 0.5, l = dz * s.dir.x - dx * s.dir.z;
-      if (Math.abs(l - s.off) <= s.w / 2) h += (Math.min(s.n, Math.floor(t * s.n) + 1) * s.rise * s.up) / s.n;
+      const dx = q.x - c.x, dz = q.z - c.z, l = dz * s.dir.x - dx * s.dir.z;
+      let t = (dx * s.dir.x + dz * s.dir.z) / M + 0.5;
+      if (s.dir2) t = Math.max(t, ((dx * s.dir2.x + dz * s.dir2.z) / M) * 2); // a corner flight: whichever way is further up; the second flight is on the far half only
+      else if (Math.abs(l - s.off) > s.w / 2) continue;
+      h += (Math.min(s.n, Math.floor(t * s.n) + 1) * s.rise * s.up) / s.n;
     }
     if (c.i === MID && c.j === MID) h += DAIS.rise * Math.min(DAIS.n, Math.floor((M / 2 - Math.max(Math.abs(q.x - c.x), Math.abs(q.z - c.z))) / DAIS.run) + 1);
     return h;
@@ -883,10 +902,10 @@ async function init() {
   );
   base.stairs = [
     stair(6, 9, 1, 0, 1), // from the entrance court up to the east terrace
-    stair(9, 4, 0, 1, 2), // up to the north-east terrace
+    stair(9, 4, 0, 1, 2, M, 0, 3), // up to the north-east terrace: round the corner, north onto it or west onto its near end
     stair(9, 0, 3, 2, 3), // up to the wall-walk along the north side
     stair(4, 0, 1, 1, 3), // the wall-walk's steep flight down into the north court
-    stair(3, 3, 1, 0, 1), // between the north court and the theater's forecourt
+    stair(3, 3, 1, 0, 1, M, 0, 0), // from the theater's forecourt up into the north court: round the corner, east or north
     stair(4, 6, 1, 0, 2, 2.6), // the steep flight straight up to the console
   ];
   // for a field's terrace: two flights up from the entrance side, where its edge is
@@ -938,6 +957,7 @@ async function init() {
     // the level at which one crosses side d of block k
     const level = (k, d) => {
       const f = st.get(k);
+      if (f && f.d2 !== null) return d === f.d || d === f.d2 ? f.hi : f.lo; // a corner flight: two top sides, two bottom ones
       return !f ? P.lv[k] : d === f.d ? f.hi : d === (f.d + 2) % 4 || f.w < M ? f.lo : null;
     };
     // P.far: for every floor, how many blocks one walks from the way in to get there
