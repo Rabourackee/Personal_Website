@@ -53,6 +53,8 @@
         g.querySelector(".px-count").textContent = n;
       });
       status.textContent = field === "all" ? "Showing all projects" : shown + " projects in " + names[field];
+      // the gallery (gallery.js) rearranges to match
+      px.dispatchEvent(new CustomEvent("index:set", { bubbles: true, detail: field }));
     }
 
     function setView(view, animate) {
@@ -83,6 +85,13 @@
 
     return { el: px, setField: setField };
   }
+
+  // The gallery's console sets the index's filter too.
+  document.addEventListener("index:field", function (e) {
+    indexes.forEach(function (index) {
+      index.setField(e.detail, true);
+    });
+  });
 
   // The mark after "about" in the homepage header: measure how far its bar has
   // to grow (to the right of the bar, leftwards) to reach the start of the word.

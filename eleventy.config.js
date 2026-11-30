@@ -13,6 +13,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
   // Interactive apps from their own repositories, copied in by scripts/fetch_apps.mjs.
   eleventyConfig.addPassthroughCopy({ ".apps": "/" });
+  // three.js for the gallery on the Projects page, self-hosted like the fonts.
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/three/build/three.module.min.js": "assets/vendor/three/three.module.min.js",
+  });
   for (const font of ["geist", "geist-mono"]) {
     const from = `node_modules/@fontsource-variable/${font}`;
     eleventyConfig.addPassthroughCopy({

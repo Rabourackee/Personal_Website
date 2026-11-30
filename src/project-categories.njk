@@ -2,13 +2,67 @@
 layout: base.njk
 title: Projects
 permalink: /project-categories/
+fullBleed: true
+styles: ["/assets/css/gallery.css"]
+modules: ["/assets/js/gallery.js"]
 ---
-{#- The full index. ?field=ai (or architecture, xr, physical) opens it filtered. #}
+{#- The gallery (a walkable 3D hall built by gallery.js from the index's cards),
+    then the full index. ?field=ai (or architecture, xr, physical) opens both
+    filtered. Without JavaScript or WebGL the stage is just the page head. #}
 {%- from "cards.njk" import projectIndex %}
 {%- set all = collections.projects %}
-<header class="pg-head">
-  <p class="lbl">index</p>
-  <h1 class="pg-title">projects</h1>
-  <p class="lbl pg-aside">{{ all.length }} projects · {{ all | yearSpan }}</p>
-</header>
-{{ projectIndex(all, disciplines) }}
+<section class="gx" data-gallery aria-label="Gallery of projects">
+  <header class="gx-head pg-head">
+    <p class="lbl">index</p>
+    <h1 class="pg-title">projects</h1>
+    <p class="lbl pg-aside">{{ all.length }} projects · {{ all | yearSpan }}</p>
+  </header>
+
+  <div class="gx-top">
+    <div class="gx-keys" role="group" aria-label="Console: rearrange the gallery">
+      <span class="px-tag">console</span>
+      <button type="button" class="tb" data-gx-field="all" aria-pressed="true">all<sup>{{ all.length }}</sup></button>
+      {%- for d in disciplines %}
+      <button type="button" class="tb" data-gx-field="{{ d.key }}" aria-pressed="false">{{ d.label }}<sup>{{ (all | inField(d.key)).length }}</sup></button>
+      {%- endfor %}
+      <button type="button" class="tb gx-key-theater" data-gx-theater>theater<sup>{{ (all | withTopic("Film")).length }}</sup></button>
+    </div>
+    <button type="button" class="tb gx-exit" data-gx-exit>leave <span aria-hidden="true">✕</span></button>
+  </div>
+
+  <div class="gx-enter">
+    <button type="button" class="go go--accent gx-enter-go" data-gx-enter>walk the gallery <span aria-hidden="true">→</span></button>
+    <a class="lbl gx-enter-skip" href="#index">or the index <span aria-hidden="true">↓</span></a>
+  </div>
+
+  <aside class="gx-card" hidden aria-live="polite">
+    <p class="lbl gx-card-n"></p>
+    <a class="gx-card-title" href="#"></a>
+    <p class="lbl gx-card-topics"></p>
+    <div class="gx-card-go">
+      <a class="go go--accent" data-gx-open href="#">open project <span aria-hidden="true">→</span></a>
+      <button type="button" class="go go--accent" data-gx-play hidden><span class="gx-live" aria-hidden="true"></span><span data-gx-play-label>play film</span></button>
+    </div>
+    <div class="gx-card-step">
+      <button type="button" class="tb" data-gx-prev><span aria-hidden="true">←</span> previous</button>
+      <button type="button" class="tb" data-gx-next>next <span aria-hidden="true">→</span></button>
+    </div>
+  </aside>
+
+  <canvas class="gx-map" width="150" height="150" aria-label="Plan of the gallery. Click to move there."></canvas>
+  <p class="lbl gx-hint" aria-hidden="true"></p>
+  <div class="gx-film" hidden></div>
+  <div class="gx-cursor" aria-hidden="true"><span></span></div>
+  <div class="gx-dip" aria-hidden="true"></div>
+</section>
+
+<div class="page" id="index">
+  <div class="page-layout"><div class="page-content bodycopy">
+    <header class="pg-head gx-index-head">
+      <p class="lbl">index</p>
+      <h2 class="pg-title">all projects</h2>
+      <p class="lbl pg-aside">{{ all.length }} projects · {{ all | yearSpan }}</p>
+    </header>
+    {{ projectIndex(all, disciplines) }}
+  </div></div>
+</div>

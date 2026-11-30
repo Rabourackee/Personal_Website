@@ -1,0 +1,454 @@
+/* The gallery on the Projects page: a walkable hall drawn by gallery.js
+   (three.js) with the site's own controls laid over it.
+
+   .gx            the stage. Without .is-live (no JavaScript, no WebGL) it is
+                  only the page head.
+   .gx.is-live    the hall seen from above, in the page; a click walks in.
+   .gx.is-open    the visitor is inside: the stage fills the window. */
+
+.gx {
+  position: relative;
+  padding: 0 var(--gut);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.gx > :not(.gx-head) {
+  display: none;
+}
+
+html.gx-lock {
+  overflow: hidden;
+}
+
+.gx-index-head {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- live */
+
+.gx.is-live {
+  height: calc(100vh - var(--head-h));
+  height: calc(100svh - var(--head-h));
+  min-height: 460px;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.gx.is-live ~ .page .gx-index-head {
+  display: grid;
+}
+
+.gx.is-open {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: auto;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.gx.is-open.is-dragging {
+  cursor: grabbing;
+}
+
+.gx.is-open.has-cursor,
+.gx.is-live.has-cursor:not(.is-open) {
+  cursor: none;
+}
+
+.gx.is-live > .gx-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+.gx.is-ready > .gx-canvas {
+  opacity: 1;
+}
+
+/* the page head, set on the floor of the model */
+/* Over the 3D stage the page head ("index / projects") is not shown: the building is the title.
+   It stays in the page for screen readers, and is the whole stage where there is no WebGL. */
+.gx.is-live > .gx-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gx.is-live .gx-head .pg-aside {
+  display: none;
+}
+
+.gx.is-open > .gx-head,
+.gx.is-open > .gx-enter {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease), transform 0.4s var(--ease), visibility 0s 0.4s;
+}
+
+/* console: the filter, and the way out */
+.gx.is-live > .gx-top {
+  position: absolute;
+  left: var(--gut);
+  right: var(--gut);
+  top: 18px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 32px;
+  pointer-events: none;
+}
+
+.gx-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.gx-keys .px-tag {
+  margin-right: 4px;
+}
+
+.gx-key-theater {
+  margin-left: 14px;
+}
+
+.gx-key-theater::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 1px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--line);
+}
+
+.gx-exit {
+  flex: none;
+  color: var(--ink);
+  pointer-events: auto;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.gx.is-open .gx-exit {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* walk in */
+.gx.is-live > .gx-enter {
+  position: absolute;
+  right: var(--gut);
+  bottom: clamp(24px, 3.4vw, 48px);
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  transition: opacity 0.4s var(--ease), transform 0.6s var(--ease);
+}
+
+.gx-enter-go {
+  appearance: none;
+  border: 0;
+  padding: 0 0 5px;
+  background-color: transparent;
+  font: var(--display) clamp(22px, 2.3vw, 34px)/1.1 var(--font-sans);
+  letter-spacing: -0.045em;
+  cursor: pointer;
+}
+
+.gx-enter-go.go--accent {
+  background-size: 100% 2px;
+}
+
+.gx-enter-skip {
+  text-decoration: none;
+}
+
+.gx-enter-skip:hover {
+  color: var(--ink);
+}
+
+/* the work in front of the visitor */
+.gx.is-open > .gx-card {
+  position: absolute;
+  left: var(--gut);
+  bottom: clamp(20px, 3vw, 40px);
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  width: min(340px, calc(100% - 2 * var(--gut) - 170px));
+  padding: 16px 18px 14px;
+  background: var(--plate, var(--bg));
+  cursor: default;
+  transition: opacity 0.35s var(--ease), transform 0.5s var(--ease);
+}
+
+.gx.is-open > .gx-card[hidden] {
+  display: grid;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.gx-card p {
+  margin: 0;
+}
+
+.gx-card-title {
+  justify-self: start;
+  color: var(--ink);
+  font: var(--display) 30px/1 var(--font-sans);
+  letter-spacing: -0.05em;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.gx-card-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 12px;
+}
+
+.gx-card-go button {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+  align-items: center;
+}
+
+.gx-card-go [hidden] {
+  display: none;
+}
+
+.gx-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.gx-card-step {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+/* plan */
+.gx.is-open > .gx-map {
+  display: block;
+  position: absolute;
+  right: var(--gut);
+  bottom: clamp(20px, 3vw, 40px);
+  z-index: 3;
+  width: 150px;
+  height: 150px;
+  cursor: crosshair;
+}
+
+.gx.is-open > .gx-hint {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 3vw, 40px);
+  z-index: 2;
+  margin: 0;
+  max-width: calc(100% - 2 * var(--gut));
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+
+.gx.is-open > .gx-hint.is-on {
+  opacity: 1;
+}
+
+/* the film, laid exactly over the theater's screen */
+.gx.is-open > .gx-film {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  background: #000;
+}
+
+.gx.is-open > .gx-film[hidden] {
+  display: none;
+}
+
+.gx-film iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* while a film plays, only the way to stop it stays */
+.gx.is-playing > .gx-map,
+.gx.is-playing > .gx-hint,
+.gx.is-playing .gx-card > :not(.gx-card-go) {
+  display: none;
+}
+
+.gx.is-playing > .gx-card {
+  bottom: 14px;
+  padding: 0;
+  background: none;
+}
+
+.gx.is-playing .gx-card-go {
+  margin: 0;
+}
+
+/* a short white dip covers a jump from one place to another */
+.gx.is-live > .gx-dip {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s linear;
+}
+
+.gx.is-live > .gx-dip.is-on {
+  opacity: 1;
+}
+
+/* the cursor: the homepage's black disc, saying what a click does */
+.gx.is-live > .gx-cursor {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.gx-cursor span {
+  position: absolute;
+  left: -38px;
+  top: -38px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 400 13px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  transform: scale(0);
+  transition: transform 0.3s var(--ease);
+}
+
+.gx.has-cursor .gx-cursor span {
+  transform: scale(1);
+}
+
+.gx.has-cursor.is-pressed .gx-cursor span {
+  transform: scale(0.86);
+}
+
+/* in the dark of the theater the controls turn white */
+.gx.is-dark {
+  --ink: #fff;
+  --ink-2: rgba(255, 255, 255, 0.62);
+  --ink-3: rgba(255, 255, 255, 0.4);
+  --line: rgba(255, 255, 255, 0.2);
+  --plate: #0a0a0a;
+}
+
+.gx.is-dark .gx-cursor span {
+  background: #fff;
+  color: #000;
+}
+
+.gx-top,
+.gx-card {
+  transition: color 0.4s var(--ease);
+}
+
+@media (max-width: 760px) {
+  .gx.is-live > .gx-top {
+    top: 12px;
+  }
+
+  .gx-keys {
+    gap: 2px 14px;
+  }
+
+  .gx-keys .tb {
+    font-size: 14px;
+  }
+
+  .gx.is-live > .gx-enter {
+    left: var(--gut);
+    right: auto;
+    justify-items: start;
+  }
+
+  .gx.is-open > .gx-map {
+    width: 100px;
+    height: 100px;
+  }
+
+  .gx.is-open > .gx-card {
+    width: calc(100% - 2 * var(--gut) - 110px);
+  }
+
+  .gx-card-title {
+    font-size: 24px;
+  }
+
+  .gx.is-open > .gx-card {
+    padding: 12px 14px 10px;
+  }
+
+  .gx.is-open > .gx-hint {
+    bottom: auto;
+    top: 132px;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx *,
+  .gx {
+    transition-duration: 0.01s !important;
+  }
+}

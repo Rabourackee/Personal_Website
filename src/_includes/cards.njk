@@ -6,7 +6,7 @@
 
 {# One project. n: its number in the index. #}
 {% macro card(p, n) %}
-<li class="card" data-fields="{{ p.data.topics | fields | join(' ') }}">
+<li class="card" data-fields="{{ p.data.topics | fields | join(' ') }}"{% if p.data.film %} data-film="{{ p.data.film }}"{% endif %}{% if p.data.scripts and "/assets/js/embed.js" in p.data.scripts %} data-live{% endif %}>
   <a class="card-link" href="{{ p.url }}">
     <span class="card-media">
       {%- if p.data.cover.endsWith(".mp4") %}

@@ -140,5 +140,8 @@
   {%- for src in scripts %}
   <script src="{{ src }}?v={{ build.version }}" defer></script>
   {%- endfor %}
+  {%- for src in modules %}
+  <script type="module" src="{{ src }}?v={{ build.version }}"></script>
+  {%- endfor %}
 </body>
 </html>
