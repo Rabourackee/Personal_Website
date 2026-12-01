@@ -28,6 +28,9 @@
 // Nothing here is needed to reach a project: without WebGL the stage stays the
 // plain page head and the index does the work.
 import * as THREE from "../vendor/three/three.module.min.js";
+import { createSound } from "./gallery-sound.js";
+
+const sound = createSound(); // every sound is made in gallery-sound.js; silent until the first click or key inside
 
 const stage = document.querySelector("[data-gallery]");
 if (stage) init().catch((e) => console.warn("gallery:", e));
@@ -78,7 +81,9 @@ async function init() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
   scene.fog = new THREE.Fog(BG, 60, 200);
-  const camera = new THREE.PerspectiveCamera(30, 1.6, 0.1, 500);
+  // near 0.3, not 0.1: three times the depth precision, which a phone's coarser depth buffer needs
+  // to keep a picture apart from the wall behind it at a distance (one cannot get nearer than 0.4 to a wall)
+  const camera = new THREE.PerspectiveCamera(30, 1.6, 0.3, 500);
   camera.rotation.order = "YXZ";
 
   // the ground sends back less light than the sky: floors are white, the sides of the blocks a shade of grey
@@ -88,7 +93,7 @@ async function init() {
   // so most of the hall is in shade and the sun falls in patches. frame() moves between the two.
   const LIGHT = {
     out: { sky: 2.2, ground: new THREE.Color(0xe2e2e2), sun: 0.85, haze: new THREE.Color(BG) },
-    in: { sky: 1.4, ground: new THREE.Color(0x9c9c9c), sun: 3.6, haze: new THREE.Color(0xc6c9cb) },
+    in: { sky: 1.8, ground: new THREE.Color(0xb6b6b6), sun: 3.6, haze: new THREE.Color(0xdcdedf) },
   };
   const sky = new THREE.HemisphereLight(0xffffff, 0xe2e2e2, 2.2);
   scene.add(sky);
@@ -100,8 +105,11 @@ async function init() {
   const mapSize = coarse ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);
   sun.shadow.mapSize.set(mapSize, mapSize);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.03;
+  // Hardly any bias: the first values (-0.0005 of a 139 m depth range is 7 cm, and 3 cm along the
+  // normal) left a strip of light between a block and its shadow. Shadows are drawn from the blocks'
+  // far sides, which is what keeps lit faces free of stripes, not the bias.
+  sun.shadow.bias = -0.00003;
+  sun.shadow.normalBias = 0.012;
   scene.add(sun, sun.target);
   // The lights stand still, so the shadows only change when something in the building moves: they
   // are drawn again for a few frames after that (stale(), from wherever a thing moves), not every frame.
@@ -120,19 +128,25 @@ async function init() {
     const shade = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const lens = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const vertexShader = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+    const haze = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }); // the lit air (see scatter, below)
+    const hazeGain = { value: 0 };
+    const depthAt = `
+        float viewZ(vec2 uv) { float d = textureLod(tDepth, uv, 0.0).x; return (uNearFar.x * uNearFar.y) / ((uNearFar.y - uNearFar.x) * d - uNearFar.y); }`;
     const measure = new THREE.ShaderMaterial({
-      uniforms: { tDepth: { value: picture.depthTexture }, uProj: { value: camera.projectionMatrix }, uNearFar: { value: new THREE.Vector2() }, uTexel: { value: new THREE.Vector2() } },
+      uniforms: { tDepth: { value: picture.depthTexture }, uProj: { value: camera.projectionMatrix }, uCam: { value: camera.matrixWorld }, uCeil: { value: 19.74 }, uNearFar: { value: new THREE.Vector2() }, uTexel: { value: new THREE.Vector2() } },
       vertexShader,
       fragmentShader: `
         precision highp float;
-        uniform sampler2D tDepth; uniform mat4 uProj; uniform vec2 uNearFar; uniform vec2 uTexel;
+        uniform sampler2D tDepth; uniform mat4 uProj; uniform mat4 uCam; uniform float uCeil; uniform vec2 uNearFar; uniform vec2 uTexel;
         varying vec2 vUv;
-        float viewZ(vec2 uv) { float d = textureLod(tDepth, uv, 0.0).x; return (uNearFar.x * uNearFar.y) / ((uNearFar.y - uNearFar.x) * d - uNearFar.y); }
+        ${depthAt}
         vec3 viewPos(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * -z / vec2(uProj[0][0], uProj[1][1]), z); }
         void main() {
           float z = viewZ(vUv);
           if (z < -150.0) { gl_FragColor = vec4(1.0); return; }
           vec3 p = viewPos(vUv, z);
+          // the skylights are the light itself: nothing darkens them
+          if ((uCam * vec4(p, 1.0)).y > uCeil) { gl_FragColor = vec4(1.0); return; }
           // the surface's direction, from whichever neighbours lie on the same surface
           vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
           float zl = viewZ(vUv - dx), zr = viewZ(vUv + dx), zb = viewZ(vUv - dy), zt = viewZ(vUv + dy);
@@ -141,10 +155,11 @@ async function init() {
           vec3 n = normalize(cross(ddx, ddy));
           vec3 t = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
           vec3 b = cross(n, t);
-          // sixteen turns of the sample pattern, one per pixel of a 4 by 4 tile: the 4 by 4 blur that follows averages them all
-          vec2 tile = mod(floor(gl_FragCoord.xy), 4.0);
-          float noise = (tile.x * 4.0 + tile.y + 0.5) / 16.0;
-          const int N = 14;
+          // four turns of the sample pattern, one per pixel of a 2 by 2 tile: the 2 by 2 blur that follows
+          // averages them all (sixteen turns and a 4 by 4 blur cost three times as much for little more)
+          vec2 tile = mod(floor(gl_FragCoord.xy), 2.0);
+          float noise = (tile.x * 2.0 + tile.y + 0.5) / 4.0;
+          const int N = 10;
           float radius = 1.1, blocked = 0.0;
           for (int i = 0; i < N; i++) {
             float fi = float(i), a = (noise + fi * 0.618034) * 6.2831853, r = sqrt((fi + 0.5) / float(N));
@@ -161,17 +176,69 @@ async function init() {
       depthWrite: false,
     });
     const show = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: picture.texture }, tShade: { value: shade.texture }, uTexel: { value: new THREE.Vector2() }, uStrength: { value: 0.8 } },
+      uniforms: { tColor: { value: picture.texture }, tShade: { value: shade.texture }, tHaze: { value: haze.texture }, tDepth: { value: picture.depthTexture }, uNearFar: measure.uniforms.uNearFar, uTexel: { value: new THREE.Vector2() }, uHazeTexel: { value: new THREE.Vector2() }, uHaze: { value: 0 }, uExposure: { value: 1 }, uStrength: { value: 0.7 } },
       vertexShader,
       fragmentShader: `
-        uniform sampler2D tColor; uniform sampler2D tShade; uniform vec2 uTexel; uniform float uStrength;
+        uniform sampler2D tColor; uniform sampler2D tShade; uniform sampler2D tHaze; uniform sampler2D tDepth; uniform vec2 uNearFar; uniform vec2 uTexel; uniform vec2 uHazeTexel; uniform float uHaze; uniform float uExposure; uniform float uStrength;
         varying vec2 vUv;
+        ${depthAt}
         void main() {
-          float a = 0.0;
-          for (int x = -2; x < 2; x++) for (int y = -2; y < 2; y++) a += textureLod(tShade, vUv + (vec2(float(x), float(y)) + 0.5) * uTexel, 0.0).r;
-          a /= 16.0;
-          gl_FragColor = vec4(texture2D(tColor, vUv).rgb * mix(1.0, a * a, uStrength), 1.0);
+          // a small blur, but only over neighbours at about this pixel's depth: the shade of one
+          // surface does not run onto another in front of or behind it (it did, as a dark rim)
+          float zc = viewZ(vUv), a = 0.0, n = 0.0, lit = 0.0;
+          // the lit air: four taps a texel apart, each the mean of four texels, so its 4 by 4 pattern is averaged
+          for (int x = -1; x < 1; x++) for (int y = -1; y < 1; y++) lit += textureLod(tHaze, vUv + (vec2(float(x), float(y)) * 2.0 + 1.0) * uHazeTexel, 0.0).r;
+          // the shade: 3 by 3 with the middle weighted (1 2 1), which gives each of the pattern's four turns the same share
+          for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
+            vec2 uv = vUv + vec2(float(x), float(y)) * uTexel;
+            float w = step(abs(viewZ(uv) - zc), 0.05 - 0.03 * zc) * float((2 - abs(x)) * (2 - abs(y)));
+            a += w * textureLod(tShade, uv, 0.0).r;
+            n += w;
+          }
+          a = n > 0.0 ? a / n : 1.0;
+          // occlusion is the shade of what the sky's light cannot reach: where the sun or a lit
+          // surface makes the picture bright, there is little of it to take away
+          vec3 c = texture2D(tColor, vUv).rgb;
+          float k = uStrength * (1.0 - smoothstep(0.75, 1.0, max(c.r, max(c.g, c.b))));
+          gl_FragColor = vec4((c * mix(1.0, a * a, k) + vec3(lit / 4.0 * uHaze)) * uExposure, 1.0);
           #include <colorspace_fragment>
+        }`,
+      depthTest: false,
+      depthWrite: false,
+    });
+    // Lit air (the Tyndall effect), from the sun's own shadow map: along the line of sight to each
+    // pixel, twelve points are asked whether the sun reaches them, and the pixel is brightened by how
+    // many metres of lit air lie on the way. So shafts and shadows are one thing: light shows in the
+    // air exactly where it falls on the floor, between the beams, beside a tower, not under the well.
+    // (Before this the lit air was a few translucent sheets, whose edges matched nothing.)
+    const scatter = new THREE.ShaderMaterial({
+      uniforms: { tDepth: { value: picture.depthTexture }, tShadow: { value: null }, uProj: { value: camera.projectionMatrix }, uCam: { value: camera.matrixWorld }, uShadowMatrix: { value: sun.shadow.matrix }, uNearFar: measure.uniforms.uNearFar, uCamPos: { value: new THREE.Vector3() }, uCeil: { value: 19.74 }, uWell: { value: new THREE.Vector4(CON.x, CON.z, M / 2 - 0.3, WELL) }, uWellGain: { value: 12 } },
+      vertexShader,
+      fragmentShader: `
+        precision highp float;
+        #include <packing>
+        uniform sampler2D tDepth; uniform sampler2D tShadow; uniform mat4 uProj; uniform mat4 uCam; uniform mat4 uShadowMatrix; uniform vec2 uNearFar; uniform vec3 uCamPos; uniform float uCeil; uniform vec4 uWell; uniform float uWellGain;
+        varying vec2 vUv;
+        ${depthAt}
+        vec3 viewPos(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * -z / vec2(uProj[0][0], uProj[1][1]), z); }
+        void main() {
+          float z = max(viewZ(vUv), -90.0);
+          vec3 ray = (uCam * vec4(viewPos(vUv, z), 1.0)).xyz - uCamPos;
+          vec2 tile = mod(floor(gl_FragCoord.xy), 4.0);
+          float jitter = (tile.x * 4.0 + tile.y + 0.5) / 16.0, lit = 0.0;
+          const int N = 12;
+          for (int i = 0; i < N; i++) {
+            vec3 p = uCamPos + ray * ((float(i) + jitter) / float(N));
+            vec4 sc = uShadowMatrix * vec4(p, 1.0);
+            vec3 c = sc.xyz / sc.w;
+            if (p.y < uCeil && c.x > 0.0 && c.x < 1.0 && c.y > 0.0 && c.y < 1.0) lit += step(c.z - 0.002, unpackRGBAToDepth(textureLod(tShadow, c.xy, 0.0)));
+            // And the light that comes down the well over the console, which is meant to be seen: the
+            // column inside its walls, and under it, opening a little as it falls, soft at its edge,
+            // and several times as bright in the air as the sun's (uWellGain).
+            float reach = uWell.z + max(0.0, uWell.w - p.y) * 0.12;
+            if (p.y < uCeil) lit += uWellGain * (1.0 - smoothstep(reach - 0.4, reach + 0.05, max(abs(p.x - uWell.x), abs(p.z - uWell.y))));
+          }
+          gl_FragColor = vec4(vec3(1.0 - exp(-lit / float(N) * length(ray) * 0.02)), 1.0);
         }`,
       depthTest: false,
       depthWrite: false,
@@ -180,13 +247,26 @@ async function init() {
     quad.frustumCulled = false;
     const size = new THREE.Vector2();
     return {
+      // The shade is measured at the picture's own size (at half of it, it was coarse and crawled as
+      // one moved). On a machine that cannot keep up with that, frame() calls coarser(): half size.
+      scale: 1,
+      hazeGain,
+      wellGain: scatter.uniforms.uWellGain, // how bright the well's light is in the air
+      exposure: show.uniforms.uExposure, // the whole picture, a little darker when the eye has got used to the light
+      coarser() {
+        this.scale = 0.5;
+        this.resize();
+      },
       resize() {
         renderer.getDrawingBufferSize(size);
-        const w = Math.max(2, size.x), h = Math.max(2, size.y), hw = Math.max(1, Math.round(w / 2)), hh = Math.max(1, Math.round(h / 2));
+        const w = Math.max(2, size.x), h = Math.max(2, size.y), sw = Math.max(1, Math.round(w * this.scale)), sh = Math.max(1, Math.round(h * this.scale));
         picture.setSize(w, h);
-        shade.setSize(hw, hh);
-        measure.uniforms.uTexel.value.set(1 / hw, 1 / hh);
-        show.uniforms.uTexel.value.set(1 / hw, 1 / hh);
+        shade.setSize(sw, sh);
+        measure.uniforms.uTexel.value.set(1 / sw, 1 / sh);
+        show.uniforms.uTexel.value.set(1 / sw, 1 / sh);
+        const hw = Math.max(1, Math.round(w / 2)), hh = Math.max(1, Math.round(h / 2)); // the lit air at half size: it is soft anyway
+        haze.setSize(hw, hh);
+        show.uniforms.uHazeTexel.value.set(1 / hw, 1 / hh);
       },
       render() {
         renderer.setRenderTarget(picture);
@@ -195,6 +275,15 @@ async function init() {
         quad.material = measure;
         renderer.setRenderTarget(shade);
         renderer.render(quad, lens);
+        const air = hazeGain.value > 0.002 && sun.shadow.map;
+        if (air) {
+          scatter.uniforms.tShadow.value = sun.shadow.map.texture;
+          scatter.uniforms.uCamPos.value.copy(camera.position);
+          quad.material = scatter;
+          renderer.setRenderTarget(haze);
+          renderer.render(quad, lens);
+        }
+        show.uniforms.uHaze.value = air ? hazeGain.value : 0;
         quad.material = show;
         renderer.setRenderTarget(null);
         renderer.render(quad, lens);
@@ -424,10 +513,12 @@ async function init() {
 
   // the ceiling: a lit grid, drawn only from below so the model is open from above
   function ceiling(p, x0, x1, z0, z1, y) {
+    // It is the sky seen through the coffers, not a surface: it writes no depth, so the occlusion
+    // pass does not take it for a lid over the beams (it darkened the tops of their sides).
     const t = canvasTexture(tileCanvas);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set((x1 - x0) / M, (z1 - z0) / M);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, depthWrite: false }));
     m.rotation.x = Math.PI / 2;
     m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
     scene.add(m);
@@ -632,7 +723,7 @@ async function init() {
   shafts.visible = false;
   scene.add(shafts);
   let mood = 0; // 0: seen as a model. 1: inside.
-  let wasInside = null;
+  let wasInside = null, adapted = 0; // adapted: how far the eye has got used to the well's light (0 to 1)
   function light(dt, time) {
     const inside = mode === "walk" && pose.y < CEIL - 1.8;
     mood += ((inside ? 1 : 0) - mood) * Math.min(1, dt * 2.4);
@@ -645,8 +736,16 @@ async function init() {
     if (inside !== wasInside) stale(); // the ceiling and the walls throw shadows only inside
     wasInside = inside;
     coffers.visible = hanging.visible = inside;
-    lamp.intensity = 2.6 * mood;
-    if (hanging.userData.haze) hanging.userData.haze.opacity = 0.4 * mood;
+    // The eye gets used to the light: seen from the hall, the well's light is a bright column, but to
+    // someone who has stood under it at the console for a second it thins out, the picture comes down
+    // a little, and the console's face and keys read clearly instead of through a glare.
+    const under = inside ? 1 - Math.min(1, Math.max(0, (Math.hypot(pose.x - CON.x, pose.z - CON.z) - 2.4) / 2.1)) : 0;
+    adapted += (under - adapted) * Math.min(1, dt * 1.5);
+    if (ao) {
+      ao.wellGain.value = 12 - 10 * adapted;
+      ao.exposure.value = 1 - 0.1 * adapted;
+    }
+    lamp.intensity = (3.4 - 1.1 * adapted) * mood;
     for (const w of hallWalls) {
       w.g.visible = (pose.x - w.x) * w.nx + (pose.z - w.z) * w.nz > 0;
       // Inside, the walls and what stands out of them throw shadows (the sun comes in through the
@@ -654,7 +753,8 @@ async function init() {
       // there, and the blocks of the others shadowed the floor as shapes with no wall behind them.
       w.m.castShadow = w.inst.castShadow = inside;
     }
-    shafts.visible = mood > 0.01 && !insideTheater(pose); // the theater has a roof: none of the hall's lit air inside it
+    if (ao) ao.hazeGain.value = 0.42 * mood; // the lit air, measured from the shadows themselves
+    shafts.visible = !ao && mood > 0.01 && !insideTheater(pose); // only where that pass does not run (phones): the old sheets
     if (!shafts.visible) return;
     shaftGain.value = 0.13 * mood;
     shaftTime.value = time;
@@ -870,7 +970,7 @@ async function init() {
   })();
 
   function slot(c, d, base, lv, depth) {
-    const dir = DIRS[d], out = M / 2 + 0.008;
+    const dir = DIRS[d], out = M / 2 + 0.02; // 2 cm proud of the wall, and the picture another centimetre: nearer, they flickered against it far off on phones
     const g = new THREE.Group();
     g.position.set(dir.x * out, (base - lv) * U, dir.z * out);
     g.rotation.y = dir.rot;
@@ -878,10 +978,10 @@ async function init() {
     corners.position.y = PIC.y;
     corners.visible = false;
     const turn = new THREE.Group(); // the panel that turns in the wall when the show is rehung
-    const image = new THREE.Mesh(pictureGeo, new THREE.MeshBasicMaterial({ color: 0xe4e4e4, toneMapped: false }));
-    image.position.set(0, PIC.y, 0.004);
+    const image = new THREE.Mesh(pictureGeo, new THREE.MeshBasicMaterial({ color: 0xe4e4e4, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    image.position.set(0, PIC.y, 0.012);
     const cap = new THREE.Mesh(captionGeo, new THREE.MeshBasicMaterial({ ...overlay }));
-    cap.position.set(0, PIC.y - PIC.h / 2 - 0.1 - captionGeo.parameters.height / 2, 0.004);
+    cap.position.set(0, PIC.y - PIC.h / 2 - 0.1 - captionGeo.parameters.height / 2, 0.012);
     turn.add(image, cap);
     turn.visible = false;
     g.add(corners, turn);
@@ -1517,26 +1617,8 @@ async function init() {
         hanging.add(m);
         pickables.push(m);
       }
-      const fade = makeCanvas(4, 128), ctx = fade.getContext("2d"), grad = ctx.createLinearGradient(0, 0, 0, 128);
-      grad.addColorStop(0, "rgba(255,255,255,0.5)");
-      grad.addColorStop(0.6, "rgba(255,255,255,0.22)");
-      grad.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 4, 128);
-      const ring = (h, y) => [[-h, y, h], [h, y, h], [h, y, -h], [-h, y, -h]];
-      const air = new THREE.BufferGeometry(), ap = [], uv = [];
-      const a0 = ring(M / 2 - 0.3, CEIL - 1.7), a1 = ring(M / 2 - 0.2, foot);
-      for (let k = 0; k < 4; k++) {
-        const n = (k + 1) % 4;
-        ap.push(...a0[k], ...a1[k], ...a1[n], ...a0[k], ...a1[n], ...a0[n]);
-        uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      }
-      air.setAttribute("position", new THREE.Float32BufferAttribute(ap, 3));
-      air.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-      const haze = new THREE.Mesh(air, new THREE.MeshBasicMaterial({ map: canvasTexture(fade), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
-      haze.renderOrder = 6;
-      hanging.userData.haze = haze.material;
-      hanging.add(haze);
+      // (the lit air under the well is measured with the rest, in `scatter`: as a mesh of its own its
+      // edges stood a little off the well's walls)
       hanging.position.set(CON.x, 0, CON.z);
       scene.add(hanging);
       lamp.position.set(CON.x, CEIL + 34, CON.z);
@@ -1547,7 +1629,7 @@ async function init() {
       lamp.shadow.mapSize.set(1024, 1024);
       lamp.shadow.camera.near = 28;
       lamp.shadow.camera.far = 62;
-      lamp.shadow.bias = -0.0004;
+      lamp.shadow.bias = -0.0001;
       scene.add(lamp, lamp.target);
     }
     scene.add(g);
@@ -1649,6 +1731,15 @@ async function init() {
   // Send every block to its height in the show for this field, and rehang: panels turn away,
   // what must go down goes down from the edges inwards, what must come up comes up after it
   // (a field's towers one by one, clockwise), the steps come out, the new hang turns in.
+  // Where a sound at (x, z) is for the visitor: to the left or right, and how near (1 beside them).
+  // Seen as a model from outside, everything is in the middle and at one distance.
+  let audible = false, stride = 0, climbed = 0, leftFoot = false, inTheater = false;
+  function heard(x, z) {
+    if (mode !== "walk") return { pan: 0, near: 0.6 };
+    const dx = x - pose.x, dz = z - pose.z, d = Math.hypot(dx, dz);
+    return { pan: d > 0.01 ? ((dx * Math.cos(pose.yaw) - dz * Math.sin(pose.yaw)) / d) * Math.min(1, d / 8) * 0.8 : 0, near: 1 / (1 + d / 14) };
+  }
+
   function arrange(instant) {
     stale();
     const P = showFor(field), plan = new Map(P.hang);
@@ -1676,7 +1767,7 @@ async function init() {
       }
       const far = Math.abs(c.i - MID) + Math.abs(c.j - MID);
       const delay = P.first && P.first.has(c.k) ? 0.2 : want < c.h - 0.001 ? 0.25 + 0.07 * (2 * MID - far) : move < 0.001 ? 0.25 : P.rise && P.rise.has(c.k) ? 1.1 + P.rise.get(c.k) * 0.09 : 1.25 + 0.06 * far;
-      c.anim = { t: -delay, from: c.h, darkFrom: c.dark, crownFrom: c.crownUp, dur: 0.7 + move * 0.09 };
+      c.anim = { t: -delay, from: c.h, darkFrom: c.dark, crownFrom: c.crownUp, dur: 0.7 + move * 0.09, rank: P.rise && P.rise.has(c.k) ? P.rise.get(c.k) : -1, of: P.rise ? P.rise.size : 0 };
       end = Math.max(end, delay + c.anim.dur);
     }
     theater.want = P.theater ? 1 : 0;
@@ -1749,20 +1840,46 @@ async function init() {
       if (a.t < 0) continue;
       const r = Math.min(1, a.t / a.dur);
       p.up = a.from + (p.want - a.from) * ease(r);
-      if (r >= 1) p.anim = null;
+      if (r >= 1) {
+        p.anim = null;
+        if (audible) sound.block(false, 0, 0, mode === "walk" ? 0.8 : 0.6); // the theater has come to rest
+      }
       place(p);
     }
+    let mover = null, movers = 0;
     for (const c of cells) {
       const a = c.anim;
       if (!a) continue;
       a.t += dt;
+      // a field's towers each sound their note, one after another up the scale, 0.3 s into their rise.
+      // (On arrival, about 1.4 s in, the run came late; 0.85 s before the rise, too early: the user
+      // asked for half way between.)
+      if (audible && a.rank >= 0 && !a.sung && a.t >= 0.3 && c.want > a.from + 0.5) {
+        a.sung = true;
+        const at = heard(c.x, c.z);
+        sound.rise(a.rank, a.of, at.pan, at.near);
+      }
       if (a.t < 0) continue;
       const r = Math.min(1, a.t / a.dur), e = ease(r);
       c.h = a.from + (c.want - a.from) * e;
       c.dark = a.darkFrom + (c.darkWant - a.darkFrom) * e;
       c.crownUp = a.crownFrom + (c.crownWant - a.crownFrom) * e;
-      if (r >= 1) c.anim = null;
+      if (r >= 1) {
+        c.anim = null;
+        // one that sank comes to rest with a thump
+        if (audible && c.want < a.from - 0.5) {
+          const at = heard(c.x, c.z);
+          sound.block(false, c.want, at.pan, at.near);
+        }
+      } else if (Math.abs(c.want - a.from) > 0.5 && Math.random() * ++movers < 1) mover = c; // one of those moving, any of them as likely
       placeCell(c);
+    }
+    // The wooden clatter, like a ratchet: it runs for as long as any block is moving, at one steady
+    // pace (the user's wish; at first each block knocked once, on arriving). Each knock takes its
+    // place and its pitch from one of the blocks moving just then.
+    if (audible && mover) {
+      const at = heard(mover.x, mover.z);
+      sound.clatter(mover.h, at.pan, at.near);
     }
     for (const s of stairs) {
       const a = s.anim;
@@ -1771,7 +1888,13 @@ async function init() {
       if (a.t < 0) continue;
       const r = Math.min(1, a.t / a.dur);
       s.up = a.from + (s.want - a.from) * easeOut(r);
-      if (r >= 1) s.anim = null;
+      if (r >= 1) {
+        s.anim = null;
+        if (audible && s.want) {
+          const at = heard(s.cell.x, s.cell.z);
+          sound.block(true, 2 * U, at.pan, at.near);
+        }
+      }
       placeStair(s);
     }
     for (const e of extras) {
@@ -1802,7 +1925,13 @@ async function init() {
       } else if (!s.want) s.anim = null;
       else if (a.t >= a.at) {
         // turn in with the new work
-        if (s.work !== s.want) show(s, s.want);
+        if (s.work !== s.want) {
+          show(s, s.want);
+          if (audible) {
+            const at = heard(s.x, s.z);
+            sound.flip(at.pan, at.near);
+          }
+        }
         const r = Math.min(1, (a.t - a.at) / 0.42);
         s.turn.scale.x = Math.max(0.001, easeOut(r));
         if (r >= 1) s.anim = null;
@@ -1897,12 +2026,16 @@ async function init() {
   function go(to, done) {
     stopFilm();
     const d = Math.hypot(to.x - pose.x, to.z - pose.z);
-    if (!still && d < 26 && clearPath(pose, to)) return fly(to, Math.min(1.7, 0.55 + d * 0.07), done);
+    if (!still && d < 26 && clearPath(pose, to)) {
+      if (d > 2) sound.glide();
+      return fly(to, Math.min(1.7, 0.55 + d * 0.07), done);
+    }
     jump(to, done);
   }
 
   function jump(to, done) {
     tween = { hold: true };
+    sound.jump();
     dip.classList.add("is-on");
     setTimeout(() => {
       Object.assign(pose, START(), to);
@@ -1929,6 +2062,7 @@ async function init() {
   }
 
   const consolePose = { x: CON.x, z: CON.z + 1.6, yaw: 0, pitch: -0.2 };
+  const atConsole = () => Math.hypot(pose.x - CON.x, pose.z - CON.z) < 4.2 && Math.abs(pose.y - EYE - ground(pose)) < 0.5 && ground(pose) > CON.y - 0.1;
   const insideTheater = (p) => p.x > TH.x0 && p.x < TH.x1 && p.z > TH.z0 && p.z < TH.z1;
 
   // ------------------------------------------------------------------ the theater
@@ -1960,6 +2094,7 @@ async function init() {
     setFocus(film);
     go(seat(), () => {
       playing = true;
+      sound.film(true);
       showFilm();
       const f = document.createElement("iframe");
       f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(film.film) + "?rel=0&playsinline=1&autoplay=1";
@@ -1977,6 +2112,7 @@ async function init() {
   function stopFilm() {
     if (!playing) return;
     playing = false;
+    sound.film(false);
     filmBox.hidden = true;
     stage.classList.remove("is-playing");
     filmBox.replaceChildren();
@@ -2007,8 +2143,10 @@ async function init() {
     if (mode !== "walk") return open(() => goTheater());
     if (tween && tween.hold) return;
     trip++;
-    // from the console, the way the road goes: down the steep flight on its west side
-    const look = { x: consolePose.x, z: consolePose.z, yaw: Math.atan2(4 * M + consolePose.x, consolePose.z - M), pitch: -0.14 };
+    // the way the road goes: down the steep flight on the console's west side. Seen from where the
+    // visitor stands if they are at the console (they are only turned, not moved), else from before it.
+    const from = atConsole() ? pose : consolePose;
+    const look = { x: from.x, z: from.z, yaw: Math.atan2(4 * M + from.x, from.z - M), pitch: -0.14 };
     if (!theaterShow) {
       theaterShow = true;
       if (field !== "all") {
@@ -2016,12 +2154,14 @@ async function init() {
         document.dispatchEvent(new CustomEvent("index:field", { detail: field }));
       }
       syncKeys();
+      audible = true;
       arrange(still);
+      if (!still) sound.rebuild(settled, "theater");
       paintConsole();
     }
     // no walking for the visitor: only stand them at the console (if they are elsewhere) and turn them to the road
-    if (Math.hypot(pose.x - consolePose.x, pose.z - consolePose.z) > 2.5) jump(look);
-    else fly(look, 1.1);
+    if (atConsole()) fly(look, 1.1);
+    else jump(look);
   }
 
   // ------------------------------------------------------------------ the console's filter
@@ -2032,17 +2172,32 @@ async function init() {
     trip++;
     field = next;
     syncKeys();
+    // heard when it is chosen here (the console, the keys over the stage, the keyboard) or by someone
+    // inside; a filter set in the index below, with the museum only a model up the page, is silent
+    audible = !(o.instant || still) && (!o.fromIndex || mode === "walk");
     arrange(o.instant || still);
+    if (audible) sound.rebuild(settled, field === "all" ? "all" : "field");
     paintConsole();
     if (focus && !standing().includes(focus)) setFocus(null);
     if (!o.fromIndex) document.dispatchEvent(new CustomEvent("index:field", { detail: field }));
-    if (mode === "walk" && !o.instant && !o.stay && Math.hypot(pose.x - consolePose.x, pose.z - consolePose.z) > 0.6) go(consolePose);
+    // Someone at the console stays exactly where they stand (they were once walked to one fixed spot
+    // on every key: not wanted). Only someone elsewhere in the museum is brought to it, because the
+    // floor they are on may be about to go.
+    if (mode === "walk" && !o.instant && !o.stay && !atConsole()) go(consolePose);
   }
 
   hudKeys.forEach((k) =>
-    k.addEventListener("click", () => setField(k.getAttribute("aria-pressed") === "true" ? "all" : k.dataset.gxField))
+    k.addEventListener("click", () => {
+      sound.start();
+      sound.key(k.dataset.gxField);
+      setField(k.getAttribute("aria-pressed") === "true" ? "all" : k.dataset.gxField);
+    })
   );
-  theaterKey.addEventListener("click", goTheater);
+  theaterKey.addEventListener("click", () => {
+    sound.start();
+    sound.key("theater");
+    goTheater();
+  });
   // the index answering what was just sent to it is not a new choice
   document.addEventListener("index:set", (e) => e.detail !== field && setField(e.detail, { fromIndex: true }));
 
@@ -2060,6 +2215,7 @@ async function init() {
   function setFocus(w) {
     if (w === focus) return;
     focus = w;
+    if (w && mode === "walk") sound.arrive();
     renderCard();
   }
 
@@ -2092,8 +2248,9 @@ async function init() {
     } else goWork(next);
   }
 
-  card.querySelector("[data-gx-prev]").addEventListener("click", () => step(-1));
-  card.querySelector("[data-gx-next]").addEventListener("click", () => step(1));
+  card.querySelector("[data-gx-prev]").addEventListener("click", () => (sound.tick(), step(-1)));
+  card.querySelector("[data-gx-next]").addEventListener("click", () => (sound.tick(), step(1)));
+  for (const el of stage.querySelectorAll(".gx-top button, .gx-card button, .gx-card a")) el.addEventListener("pointerenter", () => mode === "walk" && sound.hover());
   cardEl.play.addEventListener("click", () => (playing ? stopFilm() : playFilm(focus)));
 
   // Which work is the visitor standing in front of?
@@ -2124,6 +2281,8 @@ async function init() {
   function open(then) {
     if (mode === "walk") return;
     mode = "walk";
+    sound.start();
+    sound.enter();
     stage.classList.add("is-open");
     stage.classList.remove("has-cursor");
     document.documentElement.classList.add("gx-lock");
@@ -2139,6 +2298,7 @@ async function init() {
   function close() {
     if (mode !== "walk") return;
     stopFilm();
+    sound.leave();
     mode = "model";
     keys.clear();
     setFocus(null);
@@ -2152,6 +2312,21 @@ async function init() {
 
   stage.querySelector("[data-gx-enter]").addEventListener("click", () => open());
   stage.querySelector("[data-gx-exit]").addEventListener("click", close);
+
+  // sound on / off, remembered
+  const soundKey = stage.querySelector("[data-gx-sound]");
+  const paintSound = () => {
+    if (!soundKey) return;
+    soundKey.setAttribute("aria-pressed", sound.enabled ? "true" : "false");
+    soundKey.firstElementChild.textContent = sound.enabled ? "on" : "off";
+  };
+  const toggleSound = () => {
+    sound.start();
+    sound.setEnabled(!sound.enabled);
+    paintSound();
+  };
+  if (soundKey) soundKey.addEventListener("click", toggleSound);
+  paintSound();
 
   // ------------------------------------------------------------------ pointer
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -2192,6 +2367,7 @@ async function init() {
         reticle.visible = true;
       }
     }
+    if (label && mode === "walk" && (!stage.classList.contains("has-cursor") || label !== cursorLabel.textContent)) sound.hover();
     cursorLabel.textContent = label || cursorLabel.textContent;
     stage.classList.toggle("has-cursor", !!label);
   }
@@ -2268,6 +2444,8 @@ async function init() {
   function pressKey(f) {
     const key = consoleKeys.find((k) => k.userData.key === f);
     if (key) key.userData.press = 1;
+    sound.start();
+    sound.key(f.key);
     if (f.key === "theater") return goTheater();
     setField(f.key === field ? "all" : f.key);
   }
@@ -2379,13 +2557,15 @@ async function init() {
       return;
     }
     if (e.target.closest && e.target.closest("button, a")) return; // Enter and Space belong to the control
-    if (e.code === "KeyE") step(1);
-    else if (e.code === "KeyQ") step(-1);
-    else if (e.code === "KeyT") goTheater();
+    if (e.code === "KeyE") sound.tick(), step(1);
+    else if (e.code === "KeyQ") sound.tick(), step(-1);
+    else if (e.code === "KeyM") toggleSound();
+    else if (e.code === "KeyT") sound.key("theater"), goTheater();
     else if (e.code === "Enter" && focus) location.href = focus.href;
     else if (e.code === "Space" && focus && focus.film) playing ? stopFilm() : playFilm(focus);
     else if (/^Digit[1-9]$/.test(e.code) && FIELDS[+e.code.slice(5) - 1]) {
       const f = FIELDS[+e.code.slice(5) - 1].key;
+      sound.key(f);
       setField(f === field ? "all" : f);
     } else return;
     e.preventDefault();
@@ -2441,11 +2621,19 @@ async function init() {
       pose.x = to.x;
       pose.z = to.z;
     }
+    // footsteps: one every 1.7 m walked, another sound on a flight of steps
+    stride += Math.hypot(pose.x - before.x, pose.z - before.z);
+    climbed += Math.abs(ground(pose) - h0);
+    if (stride > 1.7) {
+      sound.step(climbed > 0.12, (leftFoot = !leftFoot));
+      stride = climbed = 0;
+    }
     if (walkTo) walkTo.stuck = Math.hypot(pose.x - before.x, pose.z - before.z) < 0.4 * dt ? walkTo.stuck + dt : 0;
     if (!playing) pose.y += (EYE + ground(pose) - pose.y) * Math.min(1, dt * 8);
     pose.fov += (walkFov() - pose.fov) * Math.min(1, dt * 6);
   }
 
+  let slowFrames = 0;
   let lookTimer = 0, running = false, visible = true, then = 0, ready = false;
   function frame(now) {
     if (!running) return;
@@ -2489,8 +2677,10 @@ async function init() {
     camera.updateMatrixWorld();
     light(dt, now / 1000);
 
+    const inside = mode === "walk" && insideTheater(pose);
+    if (inside !== inTheater) sound.theater((inTheater = inside)); // in there the hall is heard through the walls
     if (mode === "walk") {
-      stage.classList.toggle("is-dark", insideTheater(pose));
+      stage.classList.toggle("is-dark", inside);
       if ((lookTimer -= dt) < 0) {
         lookTimer = 0.12;
         lookAround();
@@ -2503,6 +2693,8 @@ async function init() {
       renderer.shadowMap.needsUpdate = true;
       staleShadows--;
     }
+    // forty slow frames in a row inside (under 40 a second): the occlusion goes to half size, once
+    if (ao && ao.scale === 1 && mode === "walk" && !tween && (slowFrames = dt > 0.025 ? slowFrames + 1 : 0) > 40) ao.coarser();
     if (ao) ao.render();
     else renderer.render(scene, camera);
     if (!ready) {

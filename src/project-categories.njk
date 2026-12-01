@@ -27,6 +27,7 @@ modules: ["/assets/js/gallery.js"]
       {%- endfor %}
       <button type="button" class="tb gx-key-theater" data-gx-theater>theater<sup>{{ (all | withTopic("Film")).length }}</sup></button>
     </div>
+    <button type="button" class="tb gx-sound" data-gx-sound aria-pressed="true">sound <span>on</span></button>
     <button type="button" class="tb gx-exit" data-gx-exit>leave <span aria-hidden="true">✕</span></button>
   </div>
 

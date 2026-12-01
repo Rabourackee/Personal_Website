@@ -147,6 +147,16 @@ html.gx-lock {
   background: var(--line);
 }
 
+.gx-sound {
+  margin-left: auto;
+  text-decoration: none; /* its state is the word, on or off */
+}
+
+.gx-sound[aria-pressed="false"] {
+  color: var(--ink-3);
+}
+
+.gx-sound,
 .gx-exit {
   flex: none;
   color: var(--ink);
@@ -156,6 +166,7 @@ html.gx-lock {
   transition: opacity 0.3s var(--ease);
 }
 
+.gx.is-open .gx-sound,
 .gx.is-open .gx-exit {
   visibility: visible;
   opacity: 1;
