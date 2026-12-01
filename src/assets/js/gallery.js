@@ -1883,6 +1883,12 @@ async function init() {
         sound.rise(a.rank, a.of, at.pan, at.near);
       }
       if (a.t < 0) continue;
+      if (audible && !a.slid && Math.abs(c.want - a.from) > 0.5) {
+        // a block sets off: it slides in its shaft like a drawer (not every one is heard: see slide)
+        a.slid = true;
+        const at = heard(c.x, c.z);
+        sound.slide(a.dur, at.pan, at.near, c.want < a.from);
+      }
       const r = Math.min(1, a.t / a.dur), e = ease(r);
       c.h = a.from + (c.want - a.from) * e;
       c.dark = a.darkFrom + (c.darkWant - a.darkFrom) * e;
@@ -1897,18 +1903,30 @@ async function init() {
       } else if (Math.abs(c.want - a.from) > 0.5 && Math.random() * ++movers < 1) mover = c; // one of those moving, any of them as likely
       placeCell(c);
     }
-    // The wooden clatter, like a ratchet: it runs for as long as any block is moving, at one steady
-    // pace (the user's wish; at first each block knocked once, on arriving). Each knock takes its
-    // place and its pitch from one of the blocks moving just then.
+    // The gear train: it runs for as long as any block is moving (the user's wish; at first each block
+    // knocked once, on arriving). Each tick takes its place and its pitch from one of the blocks
+    // moving just then.
     if (audible && mover) {
       const at = heard(mover.x, mover.z);
       sound.clatter(mover.h, at.pan, at.near);
+    }
+    // and the rubbing of the blocks in their shafts, for as long as any moves, stronger the more of
+    // them do (called every frame, with 0 when all is still, so that it dies away)
+    {
+      const at = mover && audible ? heard(mover.x, mover.z) : null;
+      sound.moving(at ? Math.min(1, Math.sqrt(movers / 8)) * (0.6 + 0.4 * at.near) : 0, at ? at.pan * 0.5 : 0);
     }
     for (const s of stairs) {
       const a = s.anim;
       if (!a) continue;
       a.t += dt;
       if (a.t < 0) continue;
+      if (audible && s.want && !a.drawn) {
+        // a flight of steps slides out of its block like a drawer
+        a.drawn = true;
+        const at = heard(s.cell.x, s.cell.z);
+        sound.drawer(a.dur, at.pan, at.near);
+      }
       const r = Math.min(1, a.t / a.dur);
       s.up = a.from + (s.want - a.from) * easeOut(r);
       if (r >= 1) {
