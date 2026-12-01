@@ -46,7 +46,10 @@ async function init() {
   canvas.setAttribute("aria-hidden", "true");
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    // antialias only on touch devices: everywhere else the scene is drawn to a multisampled texture
+    // of its own (see ao) and the window only receives one flat picture, so a multisampled window
+    // buffer on top of that was memory (some 130 MB on a 2560 by 1600 screen) for nothing
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: matchMedia("(pointer: coarse)").matches, powerPreference: "high-performance" });
   } catch (e) {
     return; // no WebGL: the index below is the page
   }
@@ -73,7 +76,22 @@ async function init() {
   const THX = (TH.x0 + TH.x1) / 2;
   const SCREEN = { w: 6.4, h: 3.6, y: 2.3, z: TH.z0 + TH.t / 2 + 0.02 };
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); // every pixel is drawn several times over (shadows, occlusion, lit air): 1.5 is the most worth paying for
+  // Which graphics chip the browser gave the page. A laptop with two often gives it the weak one
+  // (Intel's, built into the processor), whatever powerPreference asks: there everything is lighter.
+  const gpu = (() => {
+    try {
+      const gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info");
+      return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    } catch (e) {
+      return "";
+    }
+  })();
+  const weak = /intel|uhd|iris|swiftshader|llvmpipe|microsoft basic/i.test(gpu) && !/arc/i.test(gpu);
+  // Every pixel is drawn several times over (shadows, occlusion, lit air), so there is a limit to how
+  // many are drawn at all: a ratio of 1.5 at most, and no more than PIXELS in all (set in resize()).
+  // Without the second limit a full 2560 by 1600 screen meant 4.1 million pixels, each sampled four times.
+  const PIXELS = weak ? 2e6 : 4.2e6; // 4.2 million: a full 2560 by 1600 screen at its own sharpness on a strong chip; only larger screens are held back
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -102,7 +120,7 @@ async function init() {
   sun.position.copy(SUN).multiplyScalar(60);
   sun.target.position.set(0, 0, 0);
   sun.castShadow = true;
-  const mapSize = coarse ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);
+  const mapSize = coarse || weak ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);
   sun.shadow.mapSize.set(mapSize, mapSize);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
   // Hardly any bias: the first values (-0.0005 of a 139 m depth range is 7 cm, and 3 cm along the
@@ -114,8 +132,13 @@ async function init() {
   // The lights stand still, so the shadows only change when something in the building moves: they
   // are drawn again for a few frames after that (stale(), from wherever a thing moves), not every frame.
   renderer.shadowMap.autoUpdate = false;
-  let staleShadows = 3;
-  const stale = () => (staleShadows = 2);
+  let staleShadows = 3, awake = performance.now();
+  // wake(): something is happening (a key, the pointer, a block moving): frames at full pace for a while. See frame().
+  const wake = () => (awake = performance.now());
+  const stale = () => {
+    staleShadows = 2;
+    wake();
+  };
 
   // Ambient occlusion: corners, the foot of a wall, the underside of a beam are a little darker,
   // as where less of the sky's light can reach. Done on the picture, from its depths: the scene is
@@ -124,7 +147,7 @@ async function init() {
   // Not on phones (three passes), nor where the browser cannot draw to a float texture.
   const ao = (() => {
     if (coarse || !renderer.capabilities.isWebGL2 || !renderer.extensions.has("EXT_color_buffer_float")) return null;
-    const picture = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(4, 4) });
+    const picture = new THREE.WebGLRenderTarget(4, 4, { samples: weak ? 2 : 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(4, 4) });
     const shade = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const lens = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const vertexShader = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -249,7 +272,7 @@ async function init() {
     return {
       // The shade is measured at the picture's own size (at half of it, it was coarse and crawled as
       // one moved). On a machine that cannot keep up with that, frame() calls coarser(): half size.
-      scale: 1,
+      scale: weak ? 0.5 : 1,
       hazeGain,
       wellGain: scatter.uniforms.uWellGain, // how bright the well's light is in the air
       exposure: show.uniforms.uExposure, // the whole picture, a little darker when the eye has got used to the light
@@ -2638,6 +2661,14 @@ async function init() {
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
+    // Pace. The browser asks for a frame at the screen's own rate, which on a 240 Hz laptop is 240 a
+    // second: drawn every time, that kept the graphics chip flat out for as long as the page was
+    // open, for nothing one can see. So: 60 a second at most while something is happening; 30 for the
+    // model turning slowly in the page; and inside, when nothing has moved for a second and a half,
+    // 5 (30 if a moving picture hangs somewhere). Any key, pointer movement or moving block wakes it.
+    const active = now - awake < 1500 || !!tween || keys.size > 0 || !!walkTo || staleShadows > 0 || playing;
+    const pace = active ? 60 : mode === "model" || videos.length ? 30 : 5;
+    if (now - then < 1000 / pace - 3) return;
     const dt = Math.min(0.05, (now - then) / 1000 || 0.016);
     then = now;
 
@@ -2704,7 +2735,7 @@ async function init() {
   }
 
   function run() {
-    const should = visible && !document.hidden;
+    const should = visible && !document.hidden && !contextLost;
     if (should && !running) {
       running = true;
       then = performance.now();
@@ -2715,6 +2746,8 @@ async function init() {
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
+    wake();
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(PIXELS / (w * h))));
     renderer.setSize(w, h, false);
     if (ao) ao.resize();
     camera.aspect = w / h;
@@ -2728,6 +2761,24 @@ async function init() {
     run();
   }).observe(stage);
   document.addEventListener("visibilitychange", run);
+  for (const name of ["pointermove", "pointerdown", "wheel"]) stage.addEventListener(name, wake, { passive: true });
+  addEventListener("keydown", wake);
+  addEventListener("keyup", wake);
+  document.addEventListener("index:set", wake);
+  // The graphics driver can take the context away (it restarts, or the system is short of memory).
+  // Then: stop drawing, let the browser give it back, and draw again when it does.
+  let contextLost = false;
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    contextLost = true;
+    running = false;
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    stale();
+    resize();
+    run();
+  });
 
   // ------------------------------------------------------------------ begin
   resize();
@@ -2741,5 +2792,5 @@ async function init() {
   const advance = (sec) => { for (let t = 0; t < sec; t += 1 / 60) { moveParts(1 / 60); turnPanels(1 / 60); } };
   // heights: the blocks as rows of metres; parts: how far up the theater is; places: sides that could take a work
   const heights = () => ROWS.map((r, j) => cells.slice(j * N, j * N + N).map((c) => (c.g ? +c.h.toFixed(1) : "x")).join(" "));
-  stage.__gx = { scene, advance, heights, ground, clearPath, places: base.places, lost: base.lost, quarters: base.quarters, extras: extras.length, get settled() { return settled; }, get parts() { return parts.map((p) => +p.up.toFixed(2)); }, pose, works, open, close, setField, goWork, playFilm, stopFilm, goTheater, get field() { return field; }, get focus() { return focus; }, get playing() { return playing; }, get mode() { return mode; }, get busy() { return !!tween || slots.some((s) => s.anim) || parts.some((p) => p.anim) || cells.some((c) => c.anim) || stairs.some((f) => f.anim) || extras.some((e) => e.anim); } };
+  stage.__gx = { gpu, weak, info: renderer.info, drawn: () => renderer.getDrawingBufferSize(new THREE.Vector2()).toArray(), scene, advance, heights, ground, clearPath, places: base.places, lost: base.lost, quarters: base.quarters, extras: extras.length, get settled() { return settled; }, get parts() { return parts.map((p) => +p.up.toFixed(2)); }, pose, works, open, close, setField, goWork, playFilm, stopFilm, goTheater, get field() { return field; }, get focus() { return focus; }, get playing() { return playing; }, get mode() { return mode; }, get busy() { return !!tween || slots.some((s) => s.anim) || parts.some((p) => p.anim) || cells.some((c) => c.anim) || stairs.some((f) => f.anim) || extras.some((e) => e.anim); } };
 }
