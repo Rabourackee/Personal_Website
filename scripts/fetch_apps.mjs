@@ -28,11 +28,12 @@ for (const app of apps) {
   const dest = path.join(outRoot, app.path);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   if (useLocal && app.local && fs.existsSync(path.resolve(root, app.local))) {
-    fs.cpSync(path.resolve(root, app.local), dest, {
+    // an app that needs a build keeps the built page in a folder of its repository ("subdir")
+    fs.cpSync(path.resolve(root, app.local, app.subdir || "."), dest, {
       recursive: true,
       filter: (src) => path.basename(src) !== ".git",
     });
-    console.log(`${app.name}: copied from ${app.local}`);
+    console.log(`${app.name}: copied from ${path.join(app.local, app.subdir || "")}`);
   } else {
     try {
       const args = ["clone", "--quiet", "--depth", "1"];
@@ -53,6 +54,15 @@ for (const app of apps) {
       fs.rmSync(dest, { recursive: true, force: true });
       await fetchArchive(app, dest);
     }
+  }
+  if (app.subdir && !(useLocal && app.local && fs.existsSync(path.resolve(root, app.local)))) {
+    // keep only the built folder of the clone
+    const built = path.join(dest, app.subdir), tmp = `${dest}.subdir`;
+    if (!fs.existsSync(built)) throw new Error(`${app.name}: no ${app.subdir}/ in ${app.repo}; has the build been committed and pushed?`);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.renameSync(built, tmp);
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.renameSync(tmp, dest);
   }
   for (const name of app.drop || []) fs.rmSync(path.join(dest, name), { recursive: true, force: true });
   // an app repository without its page (an unpushed commit, a wrong branch) would

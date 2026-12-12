@@ -909,6 +909,35 @@ iframe.media {
   width: 100%;
 }
 
+/* An Instagram reel. Instagram's embed shows the reel in a 4:5 box at its
+   full width under a 54px header, with likes and comments below. The frame
+   shows only that box. */
+.ig-reel {
+  width: min(100%, 440px);
+  margin: 0;
+}
+
+.ig-reel__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #000;
+  container-type: inline-size;
+}
+
+.ig-reel__frame iframe {
+  position: absolute;
+  top: -54px;
+  left: 0;
+  width: 100%;
+  height: calc(54px + 125cqw + 400px);
+  border: 0;
+}
+
+.ig-reel .caption {
+  margin-top: 10px;
+}
+
 .credit {
   margin-top: clamp(64px, 8vw, 120px);
 }

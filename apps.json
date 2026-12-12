@@ -32,5 +32,13 @@
       "README.md",
       ".gitattributes"
     ]
+  },
+  {
+    "name": "Central Tactical Command Room (EVA simulator)",
+    "repo": "https://github.com/Rabourackee/EVA_Central-Tactical-Command-Room_Simulator.git",
+    "ref": "main",
+    "local": "../EVA_Central Tactical Command Room_Simulator",
+    "subdir": "dist",
+    "path": "play/command-room"
   }
 ]
