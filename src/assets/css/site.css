@@ -271,10 +271,6 @@ a:active {
   letter-spacing: -0.06em;
 }
 
-.sec-aside {
-  text-align: right;
-}
-
 /* Page head: Projects, tags, About, Vision. */
 .pg-head {
   display: grid;

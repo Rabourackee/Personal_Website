@@ -32,7 +32,6 @@ scripts: ["/assets/js/home.js"]
   <div class="hv-bar">
     <div class="hv-meta">
       <p class="lbl">selected works</p>
-      <p class="hv-count" aria-hidden="true"><span class="hv-i">01</span><span class="hv-of"> / {{ featured.length | pad }}</span></p>
       <div class="hv-dash" role="group" aria-label="Choose a project" hidden>
         {%- for p in featured %}
         <button type="button" aria-label="Show {{ p.data.title }}"{% if loop.first %} aria-current="true"{% endif %}><i></i></button>
@@ -57,7 +56,6 @@ scripts: ["/assets/js/home.js"]
 
 <!-- ============================================================ statement -->
 <section class="hi" aria-label="In brief">
-  <p class="lbl hi-tag">yuhan wang</p>
   <p class="hi-statement">I’m a designer, maker and creative technologist producing works on
     <a href="/project-categories/?field=architecture" data-field="architecture">architecture</a>,
     <a href="/project-categories/?field=xr" data-field="xr">XR</a>,
@@ -69,7 +67,6 @@ scripts: ["/assets/js/home.js"]
 <section class="hx" id="index" aria-labelledby="hx-h">
   <header class="sec-head">
     <h2 id="hx-h">index</h2>
-    <p class="lbl sec-aside">{{ all.length }} projects · {{ all | yearSpan }}</p>
   </header>
   {{ projectIndex(all, disciplines) }}
 </section>

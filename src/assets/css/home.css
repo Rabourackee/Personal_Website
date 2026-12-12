@@ -151,17 +151,6 @@
   gap: 8px;
 }
 
-.hv-count {
-  margin: 0;
-  font: var(--display) 28px/1 var(--font-sans);
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-}
-
-.hv-of {
-  color: var(--ink-3);
-}
-
 .hv-dash {
   display: flex;
   gap: 4px;
@@ -323,12 +312,8 @@
     display: none;
   }
 
-  .hv-count {
-    font-size: 20px;
-  }
-
   .hv-dash {
-    margin: 0 0 0 auto;
+    margin: 0;
   }
 
   .hv-cap {
@@ -355,11 +340,8 @@
   padding: clamp(88px, 10vw, 160px) var(--gut) clamp(88px, 10vw, 150px);
 }
 
-.hi-tag {
-  padding-top: 0.75em;
-}
-
 .hi-statement {
+  grid-column: -2 / -1;
   max-width: 21em;
   margin: 0;
   font: 500 clamp(24px, 2.5vw, 38px)/1.28 var(--font-sans);

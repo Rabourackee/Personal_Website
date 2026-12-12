@@ -18,14 +18,9 @@
   var caps = hv.querySelectorAll(".hv-cap");
   var dash = hv.querySelector(".hv-dash");
   var dashes = dash.querySelectorAll("button");
-  var countEl = hv.querySelector(".hv-i");
   var cursor = hv.querySelector(".hv-cursor"), cursorLabel = cursor.querySelector("span");
   var prevBtn = hv.querySelector(".hv-half--prev"), nextBtn = hv.querySelector(".hv-half--next");
   var current = 0, settle = 0;
-
-  function pad(i) {
-    return String(i).padStart(2, "0");
-  }
 
   function show(i, dir) {
     i = (i + n) % n;
@@ -69,7 +64,6 @@
       if (j === i) d.setAttribute("aria-current", "true");
       else d.removeAttribute("aria-current");
     });
-    countEl.textContent = pad(i + 1);
     current = i;
   }
 
