@@ -40,5 +40,23 @@
     "local": "../EVA_Central Tactical Command Room_Simulator",
     "subdir": "dist",
     "path": "play/command-room"
+  },
+  {
+    "name": "Murder Mystery Simulator (Honkaku Casebook 3D)",
+    "repo": "https://github.com/Rabourackee/Murder_Mystery_Simulator.git",
+    "ref": "main",
+    "local": "../Murder_Mystery_Simulator",
+    "path": "play/murder-mystery-simulator",
+    "drop": [
+      "README.md",
+      "CLAUDE.md",
+      ".gitattributes",
+      ".gitignore",
+      ".claude",
+      "docs",
+      "tools",
+      "package.json",
+      "dist"
+    ]
   }
 ]
