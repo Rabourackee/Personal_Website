@@ -145,8 +145,10 @@
   padding: 22px var(--gut) 0;
 }
 
+/* one column as wide as the label, so the dashes end where its last letter does */
 .hv-meta {
   display: grid;
+  grid-template-columns: max-content;
   align-content: start;
   gap: 8px;
 }
@@ -154,7 +156,7 @@
 .hv-dash {
   display: flex;
   gap: 4px;
-  margin-top: 6px;
+  margin: 6px 0.77px 0 0; /* the label's trailing letter-space */
 }
 
 .hv-dash[hidden] {
@@ -162,7 +164,8 @@
 }
 
 .hv-dash button {
-  width: 24px;
+  flex: 1 1 0;
+  min-width: 0;
   padding: 8px 0;
   border: 0;
   background: none;
@@ -267,9 +270,22 @@
   justify-items: end;
   align-content: start;
   gap: 12px;
-  max-width: 22em;
+  /* px, like the label in it: an em here follows the window, the label does not */
+  max-width: 440px;
   padding-top: 8px;
   text-align: right;
+}
+
+/* A label too long for its line breaks between its parts, never inside one. */
+.hv-side .lbl span {
+  white-space: nowrap;
+}
+
+/* Narrower windows: the label takes two lines so that the title keeps to one. */
+@media (max-width: 1200px) {
+  .hv-side {
+    max-width: 240px;
+  }
 }
 
 .hv-cap.is-on .hv-title {
@@ -316,6 +332,11 @@
     margin: 0;
   }
 
+  .hv-dash button {
+    flex: none;
+    width: 24px;
+  }
+
   .hv-cap {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -326,6 +347,7 @@
 
   .hv-side {
     justify-items: start;
+    max-width: none;
     text-align: left;
     padding-top: 4px;
   }
