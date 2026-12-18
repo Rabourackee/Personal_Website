@@ -811,6 +811,12 @@ iframe.media {
   object-fit: cover;
 }
 
+/* a film: the same poster and button, in the video's own proportions */
+.app--film .app-frame {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
 .app-play {
   appearance: none;
   position: absolute;

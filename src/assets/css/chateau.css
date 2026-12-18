@@ -1,0 +1,505 @@
+/*
+  Château des Oiseaux (/chateau-des-oiseaux/): a standard project page with one
+  piece of its own, the build-up viewer (chateau.js): the same view of the
+  model at each stage, one over the other, with a slider to move through them.
+  Prefix: cdo-.
+*/
+
+/* sized so the picture and its slider fit in the window together */
+.cdo-build {
+  width: min(100%, calc((100svh - 180px) * 4 / 3));
+  margin: clamp(40px, 5vw, 72px) 0 0 auto;
+}
+
+.cdo-build__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #3a3a3a;
+  touch-action: pan-y;
+}
+
+.cdo-build__frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+/* without the script, the last stage shows */
+.cdo-build__frame img:last-child,
+.cdo-build__frame img.is-on {
+  opacity: 1;
+}
+
+.cdo-build.is-ready .cdo-build__frame img:last-child:not(.is-on) {
+  opacity: 0;
+}
+
+.cdo-build__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 24px;
+  padding-top: 14px;
+}
+
+.cdo-build__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.cdo-build__step {
+  margin: 0;
+  min-height: 2.6em;
+}
+
+.cdo-build__controls {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cdo-build__controls[hidden] {
+  display: none;
+}
+
+.cdo-build__arrow {
+  appearance: none;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 18px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.cdo-build__arrow:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* the slider: a hairline with a black disc */
+.cdo-build__range {
+  flex: 1;
+  height: 24px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.cdo-build__range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.cdo-build__range::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.cdo-build__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.cdo-build__range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.cdo-build__range:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* dates of the work, a plain table in the label/content grid */
+.cdo-time dd {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdo-build__frame img {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the collection
+   One wall per room, every work at its true size against the others
+   (--w and --h in centimetres, --k pixels a centimetre), centred on a
+   hanging line. A click opens it larger in .cdo-view. */
+
+.cdo-coll {
+  --k: 0.75px;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.mobile .cdo-coll {
+  --k: 0.45px;
+}
+
+.cdo-wall {
+  display: grid;
+  grid-template-columns: var(--lab) minmax(0, 1fr);
+  gap: 12px 24px;
+  padding: 28px 0 36px;
+  border-top: 1px solid var(--line);
+}
+
+.mobile .cdo-wall {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cdo-wall__name {
+  margin: 0;
+  font: 500 15px/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.cdo-wall__name .lbl {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+}
+
+.cdo-wall__works {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cdo-wall__works li {
+  display: block;
+  max-width: 100%;
+}
+
+.cdo-art {
+  display: block;
+  width: calc(var(--w) * var(--k));
+  min-width: 12px;
+  max-width: 100%;
+  aspect-ratio: var(--w) / var(--h);
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+  cursor: zoom-in;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.cdo-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cdo-art:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.cdo-art:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* the great rooms' art: not to scale, all one height */
+.cdo-art--free {
+  width: auto;
+  height: 150px;
+}
+
+.mobile .cdo-art--free {
+  height: 96px;
+}
+
+/* the example: one work shown larger before the walls */
+.cdo-example {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cdo-example__body {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.mobile .cdo-example__body {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cdo-art--example {
+  width: auto;
+  height: clamp(220px, 26vw, 340px);
+}
+
+.cdo-example__note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 36ch;
+}
+
+.cdo-example__note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* the black disc beside the example: what a click does */
+.cdo-coll__disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 400 11px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
+/* the cursor over a work: a black disc that says "open" */
+.cdo-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.cdo-cursor span {
+  position: absolute;
+  left: -32px;
+  top: -32px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 400 13px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  transform: scale(0);
+  transition: transform 0.25s var(--ease);
+}
+
+.cdo-cursor.is-on span {
+  transform: scale(1);
+}
+
+.has-cdo-cursor .cdo-art {
+  cursor: none;
+}
+
+/* ---------------------------------------------------------------- one work, larger */
+
+.cdo-view {
+  width: min(1100px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100svh - 32px);
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: #000;
+}
+
+.cdo-view::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.cdo-view__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  gap: 0;
+  max-height: calc(100svh - 32px);
+}
+
+.mobile .cdo-view__in {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+
+.cdo-view__pic {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 24px;
+  background: #e9e9e9;
+}
+
+.cdo-view__pic img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100svh - 96px);
+  width: auto;
+  height: auto;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.mobile .cdo-view__pic img {
+  max-height: 56svh;
+}
+
+.cdo-view__text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 24px 20px;
+  overflow: auto;
+}
+
+.cdo-view__title {
+  margin: 0;
+  font: 600 clamp(20px, 2vw, 28px)/1.1 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+
+.cdo-view__artist {
+  margin: 0;
+  font-size: 15px;
+}
+
+.cdo-view__text .spec {
+  margin: 0;
+}
+
+.cdo-view__nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.cdo-view__nav button {
+  appearance: none;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.cdo-view__nav .cdo-view__close {
+  margin-left: auto;
+}
+
+.cdo-view__count {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdo-art,
+  .cdo-cursor span {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- references
+   Small photographs of the buildings and rooms the castle learned from,
+   kept small on purpose: the model, shown large after them, is the work. */
+
+.cdo-refs {
+  display: grid;
+  grid-template-columns: var(--lab) minmax(0, 1fr);
+  gap: 12px 24px;
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.mobile .cdo-refs {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cdo-refs__head {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.cdo-refs__head .lbl {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.cdo-refs__list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile .cdo-refs__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cdo-refs__list a {
+  display: block;
+}
+
+.cdo-refs__list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.cdo-refs__place,
+.cdo-refs__use {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.cdo-refs__place {
+  margin-top: 7px;
+}
+
+.cdo-refs__use {
+  color: var(--ink-3);
+}
+
+.cdo-refs__use::before {
+  content: "→ ";
+}
+
+/* two pictures side by side stack on a phone: keep them apart */
+.mobile .gallery-grid.wide-fig {
+  row-gap: 28px;
+}

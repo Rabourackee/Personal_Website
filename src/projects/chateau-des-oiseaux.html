@@ -1,0 +1,316 @@
+---
+title: "Château des Oiseaux"
+section: "interests"
+order: 28.6
+year: "2026"
+topics: ["Architectural Design", "3D Environment", "Film"]
+film: "qCMYwAH36SE"         # YouTube id; screens in the gallery theater
+cover: "/media/chateau-des-oiseaux/cover.webp"
+description: "An imaginary castle of my own design, built in Blender in ten days from two pencil sketches, down to its furniture and the paintings on its walls, and shown in a film of a minute and a half."
+styles: ["/assets/css/chateau.css"]
+scripts: ["/assets/js/embed.js", "/assets/js/chateau.js"]
+# the collection (art) is data: chateau-des-oiseaux.11tydata.json, written from the model's hanging lists
+templateEngineOverride: njk
+---
+<!--
+  Source: the write-up "城堡作品介绍：参考、风格与制作过程" (Claude Docs, 18 Dec
+  2026) and the project folder D:\Documents\Claude project files\Blender 城堡.
+  Stills are frames of the film (动画/final), the stages are screenshots from
+  进度截图. The collection (section 07) is built from the model's hanging data by
+  a script; Boy with Apple (© Michael Taylor) is shown with the user's
+  consent and credited at the foot.
+-->
+<div class="column-set" style="--columns: 12; --gutter: 2rem"><div class="column-unit" style="--span: 4">
+<dl class="spec">
+  <div><dt>time</dt><dd>7–16 December 2026</dd></div>
+  <div><dt>team</dt><dd>Personal project</dd></div>
+  <div><dt>type</dt><dd>Architectural design, 3D model, film</dd></div>
+  <div><dt>my part</dt><dd>Design and art direction: the drawings, the style, the rules, every round of review</dd></div>
+  <div><dt>modelling</dt><dd>Claude, through Blender MCP, as Python scripts that can be run again</dd></div>
+  <div><dt>built with</dt><dd>Blender 5.2, Cycles</dd></div>
+  <div><dt>size</dt><dd>66 × 63.5 m, 34 m to the top of the lantern</dd></div>
+  <div><dt>film</dt><dd>1′31″, 26 shots, 1920 × 1080</dd></div>
+</dl>
+</div><div class="column-unit" style="--span: 8">
+
+<p class="lede">The Castle of Birds is an imaginary house of my own design. It began as two pencil drawings and became, ten days later, a complete model that can be walked through and rendered, down to some 1,300 pieces of furniture and 385 paintings and tapestries, and a film of a minute and a half.</p>
+
+<p>Its body is French Renaissance, in the line of Chambord and the Loire châteaux, with English Gothic Revival and Art Nouveau worked into its outside. Inside it follows Highclere Castle, and each of its great rooms takes a historical room as its model: the Hall of Mirrors at Versailles, the Kachō-no-Ma of the Akasaka Palace, the Napoleon III apartments at the Louvre.</p>
+
+<p>I was the designer and art director. I drew the plans and the sketches, set the style, the proportions and the rules for every part, and reviewed the model round after round. The modelling itself was done by Claude, an AI assistant, working in Blender through its MCP connector, following my drawings and instructions in Python scripts that rebuild each part from its parameters.</p>
+
+</div></div>
+
+<figure class="app app--film" data-app="https://www.youtube-nocookie.com/embed/qCMYwAH36SE?autoplay=1&amp;rel=0&amp;playsinline=1" data-allow="autoplay; encrypted-media; fullscreen; picture-in-picture" data-title="Château des Oiseaux, the film">
+  <div class="app-frame">
+    <img src="/media/chateau-des-oiseaux/film-poster.webp" width="1600" height="900" alt="The castle at the end of a long lawn between clipped hedges: a cream façade with a domed centre, round corner towers with conical roofs, and dark woods behind" decoding="async">
+    <button type="button" class="app-play" hidden>play the film</button>
+  </div>
+  <figcaption class="app-bar">
+    <span class="lbl">film · 1′31″ · music: J. S. Bach, Air on the G String</span>
+    <a class="go go--accent" href="https://youtu.be/qCMYwAH36SE" target="_blank" rel="noopener">watch on YouTube <span aria-hidden="true">↗</span></a>
+  </figcaption>
+</figure>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">01</p>
+<span class="heading-3">The drawings</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>Everything started from my drawings: a plan of the ground and first floors with a 10 m scale bar, a perspective of the whole from above the front, and a wireframe of the grand staircase. Later I drew the roof zones over the plan and the extent of the attic over a screenshot of the model, and redrew the columns of the courtyard on a render. One rule held from the first day to the last: follow the drawing, and where it is unclear, ask rather than guess. Every wall, door and room was scaled off the plan.</p>
+</div>
+</div>
+
+<figure class="wide-fig">
+<img class="media" src="/media/chateau-des-oiseaux/plan.webp" width="2000" height="1036" alt="Pencil plans on grey paper: the ground floor on the left and the first floor on the right, each a symmetrical block with a large square hall in the middle, rooms named in Chinese and English, round towers at the front corners, and a 10 m scale bar" loading="lazy" decoding="async">
+<figcaption class="caption">The plans, ground floor and first floor. The names of the rooms, the walls and the door symbols all come from here.</figcaption>
+</figure>
+
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/perspective.webp" width="1600" height="1088" alt="Pencil perspective of the castle from above the front: a central block with a dome over the entrance, two wings, round corner towers with conical roofs, and a glass roof over the middle" loading="lazy" decoding="async"><figcaption class="caption">The perspective: the central block, the wings, the corner towers, the entrance bay rising above the eaves to a dome.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/stair-sketch.webp" width="1200" height="900" alt="Pencil wireframe of a staircase in a box: two flights rising from the front corners, turning inwards to meet at a central landing, and two flights continuing up and back from it" loading="lazy" decoding="async"><figcaption class="caption">The grand staircase: two flights meet on a landing, guests walk under it to dinner, and two more flights go on up to the ballroom.</figcaption></figure>
+</div>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">02</p>
+<span class="heading-3">Built step by step</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>The castle grew round by round: draw, model, look at the screenshots, ask for changes. Every step was saved as a new file, 43 versions without one overwritten, and every part (the massing, the interior structure, the roofs, the basement, the outside ornament, each room, each great hall, the furniture, the renders) is a script that rebuilds it when a value changes. Each new kind of work began as a small sample, a bay of the façade, the library and the master bedroom, the library’s furniture, and was spread over the whole house only once I had agreed its direction.</p>
+<p>Below is the same view of the model at eleven moments of the first day, between an early afternoon and the evening.</p>
+</div>
+</div>
+
+<figure class="cdo-build">
+  <div class="cdo-build__frame">
+    <img src="/media/chateau-des-oiseaux/stage-01.webp" width="1200" height="900" data-step="The first massing, raised from the plan and the perspective." alt="Grey massing model: blocks, two conical towers, a dome and a glass roof, on a dark background" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-02.webp" width="1200" height="900" data-step="Walls, floors, doors and windows." alt="The model seen from the front right with walls pierced by plain windows" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-03.webp" width="1200" height="900" data-step="The roofs rebuilt in the five zones I marked on the plan." alt="The same view with new roofs over each part" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-04.webp" width="1200" height="900" data-step="Steep mansard roofs, with the attic inside them." alt="The same view with steep mansard roofs and rows of dormers" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-05.webp" width="1200" height="900" data-step="The conical roofs of the corner towers made less steep." alt="The same view, the conical roofs of the towers adjusted" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-06.webp" width="1200" height="900" data-step="A basement below: the ground drops 1.2 m under the ground floor, so its windows get light." alt="The model standing on green ground, a basement storey showing below the ground floor" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-07.webp" width="1200" height="900" data-step="Ornament spread over the whole house from a sample bay." alt="The model from further away, now with cornices, balustrades and dormers all round" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-08.webp" width="1200" height="900" data-step="The first full round: carving on every window, thin pinnacles on the eaves. Too much everywhere." alt="The castle with ornament over every window and pinnacles along the eaves" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-09.webp" width="1200" height="900" data-step="A porch, a horseshoe drive and curved steps at the entrance." alt="The castle with a curved carriage drive and steps leading to an arcaded porch" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-10.webp" width="1200" height="900" data-step="After studying the Drechsler Palace: plain arched windows, the richness moved to the cornice, the dormers and the lantern, every pier standing on the wall below." alt="The castle with plain round-arched windows and richer dormers, piers and urns along the cornice" loading="lazy" decoding="async">
+    <img src="/media/chateau-des-oiseaux/stage-11.webp" width="1200" height="900" data-step="Pale yellow brick with long-and-short stone quoins." alt="The castle with yellow brick walls framed by stone quoins and pilasters" loading="lazy" decoding="async">
+  </div>
+  <figcaption class="cdo-build__bar">
+    <span class="lbl cdo-build__count">11 / 11</span>
+    <p class="cdo-build__step caption" aria-live="polite">Pale yellow brick with long-and-short stone quoins.</p>
+    <div class="cdo-build__controls" hidden>
+      <button type="button" class="cdo-build__arrow" data-dir="-1" aria-label="Previous stage">←</button>
+      <input type="range" class="cdo-build__range" min="1" max="11" value="11" step="1" aria-label="Stage">
+      <button type="button" class="cdo-build__arrow" data-dir="1" aria-label="Next stage">→</button>
+    </div>
+  </figcaption>
+</figure>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">ten days</p>
+</div>
+<div class="column-unit" style="--span: 8">
+<dl class="spec cdo-time">
+  <div><dt>7 Dec</dt><dd>Massing and structure: walls, floors, openings, the colonnade and the staircase, the roofs in five zones, the attic, the basement and the servants’ entrance</dd></div>
+  <div><dt>7–8 Dec</dt><dd>The outside ornament, in nine rounds</dd></div>
+  <div><dt>8 Dec</dt><dd>Interior architecture: the library and the master suite after Highclere as samples, then every room</dd></div>
+  <div><dt>8–9 Dec</dt><dd>The six great rooms, each researched before it was built; fifteen new dormers to light their vaults</dd></div>
+  <div><dt>9–10 Dec</dt><dd>385 paintings and tapestries chosen and hung at their true sizes</dd></div>
+  <div><dt>10–13 Dec</dt><dd>Furniture, about 1,300 pieces in 49 rooms, then the attic and the basement in detail</dd></div>
+  <div><dt>12 Dec</dt><dd>Photographic materials and daylight; the first stills in Cycles</dd></div>
+  <div><dt>13–16 Dec</dt><dd>The film: storyboard, low-resolution drafts, cut to a minute and a half, rendered at 1080p, corrected, finished</dd></div>
+</dl>
+</div>
+</div>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">03</p>
+<span class="heading-3">The outside</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>The rule for the outside is “simple as a whole, complex only where it should be”. It came from looking at the Drechsler Palace in Budapest, itself a mix of French Renaissance and Gothic Revival: its arcades and windows are plain, and all its richness gathers in the cornice, the dormers and the turrets on the roof. In the rounds before that, the model had carving over every window and the house looked confused; once it was taken away, the castle had a hierarchy.</p>
+<p>The three styles each have their place. French Renaissance gives the body: a symmetrical plan, mansard roofs at 60°, a square dome, round towers with conical roofs and projecting galleries after Chambord. English Gothic Revival gives the cornice, the balustrades, the dormers and the stone corridors inside. Art Nouveau is used sparingly: the horseshoe frame of the front door, lily panels, the curved glazing bars in the upper sashes, iron railings, and a cast-iron and glass courtyard after the Grand Palais in Paris.</p>
+<p>A few rules I set and kept: windows, arches and walls stay simple; ornament stands on structure, so every pier, balustrade and dormer above the cornice sits over a wall or a pilaster below, never out on the overhang; one pier at each corner, centred on the corner pier beneath; piers with small roofs rather than thin pinnacles; iron cresting on the ridges but no turrets on them; quiet lamps, never a long row; no giant classical columns and none of Art Deco’s steps, rays and chevrons.</p>
+</div>
+</div>
+
+<div class="cdo-refs">
+<p class="cdo-refs__head"><span class="lbl">references</span>Photographs of the buildings it learned from.</p>
+<ul class="cdo-refs__list">
+<li><a href="https://commons.wikimedia.org/wiki/File:00_0881_Chambord_Castle_(Ch%C3%A2teau_Chambord).jpg" target="_blank" rel="noopener" title="Photo W. Bulach, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-chambord.webp" width="480" height="360" alt="Château de Chambord" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Château de Chambord</span><span class="cdo-refs__use">the body, the round towers</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:5_Chambord_(7)_(13007852035).jpg" target="_blank" rel="noopener" title="Photo xorge, CC BY-SA 2.0"><img src="/media/chateau-des-oiseaux/ref-chambord-tower.webp" width="480" height="360" alt="Chambord, a tower" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Chambord, a tower</span><span class="cdo-refs__use">galleries, conical roofs</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Drechsler_Palace.jpg" target="_blank" rel="noopener" title="Photo Salome mi, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-drechsler.webp" width="480" height="360" alt="Drechsler Palace, Budapest" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Drechsler Palace, Budapest</span><span class="cdo-refs__use">simple walls and arcades</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Budapest,_Drechsler-palota,_11.jpg" target="_blank" rel="noopener" title="Photo Christo, CC0"><img src="/media/chateau-des-oiseaux/ref-drechsler-roof.webp" width="480" height="360" alt="Drechsler Palace, the roof" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Drechsler Palace, the roof</span><span class="cdo-refs__use">cornice, dormers, lantern</span></li>
+</ul>
+</div>
+<figure class="wide-fig">
+<img class="media" src="/media/chateau-des-oiseaux/facade.webp" width="1600" height="900" alt="The front of the castle close up from low on the left: cream brick and stone, a round tower with a conical roof, a projecting entrance bay with a balcony, triple arched windows and a richly carved dormer" loading="lazy" decoding="async">
+<figcaption class="caption">The entrance bay, the only part that rises above the cornice, to 18.3 m. Above the door, triple arched windows; at the top, a dormer one and a quarter times the others’ size, after the Drechsler Palace.</figcaption>
+</figure>
+
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/entrance.webp" width="1600" height="900" alt="The front door under an arched porch with a small balcony above, reached by a wide flight of curved steps between two tall lamp standards" loading="lazy" decoding="async"><figcaption class="caption">The porch stands 4.3 m forward on stone piers under wide flat arches; carriages drive right up to it, and eight curved steps rise between walls that end in scrolls.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/lantern.webp" width="1600" height="900" alt="The square dome over the entrance seen from above, its slate faces divided by dark metal ribs, topped by an open zinc lantern with a balustrade and a spire, with chimneys and dormers around" loading="lazy" decoding="async"><figcaption class="caption">The dome and its zinc lantern, after a corner turret of the Drechsler Palace: a projecting platform, a pierced balustrade, four arched openings and a spire.</figcaption></figure>
+</div>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">04</p>
+<span class="heading-3">The plan</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>The plan is symmetrical about one axis. At its centre is a courtyard hall two storeys high under a glass roof, ringed by galleries, and the axis runs from the front door through the vestibule and the hall, under the landing of the grand staircase, to the dining room: the way a guest goes in to dinner. The ground floor is for guests, the first floor for the family and their guests’ bedrooms, the basement and the attic for the servants.</p>
+<p>The grand staircase was the hardest part of the plan, and the one I drew separately. Two flights rise from the south, turn inwards and meet on a landing 4.6 m up. Under the landing an arch lines up with the inner corridor and the dining room’s door. From the landing two flights continue to the ballroom’s doors, and a gentler flight runs south onto the gallery around the hall, the family’s way to their rooms.</p>
+<p>One servants’ spiral stair runs from the basement to the attic. The basement has twenty brick-vaulted rooms, the kitchen under the dining room, a wine cellar, a boiler room, a coal store, a laundry; the attic, inside the mansards of the wings and the front, holds the servants’ bedrooms, and leaves the hall, the staircase and the great rooms open to the roof.</p>
+</div>
+</div>
+
+<div class="cdo-refs">
+<p class="cdo-refs__head"><span class="lbl">references</span>Iron, glass and Art Nouveau: what the hall and the stair were made from.</p>
+<ul class="cdo-refs__list">
+<li><a href="https://commons.wikimedia.org/wiki/File:Grand_Palaais_501590_fh000032.jpg" target="_blank" rel="noopener" title="Photo David Monniaux, CC BY-SA 3.0"><img src="/media/chateau-des-oiseaux/ref-gp-nave.webp" width="480" height="360" alt="Grand Palais, Paris, the nave" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Grand Palais, Paris, the nave</span><span class="cdo-refs__use">the courtyard hall</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Grand_Palais_-_PA00088877_-_Bonhams_2013_-_Vue_d%27ensemble_-_009.jpg" target="_blank" rel="noopener" title="Photo Thesupermat, CC BY-SA 3.0"><img src="/media/chateau-des-oiseaux/ref-gp-iron.webp" width="480" height="360" alt="Grand Palais, the ironwork" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Grand Palais, the ironwork</span><span class="cdo-refs__use">the grey-green cast iron</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:The_landing_on_the_staircase_to_the_first_floor,_featuring_a_mosaic_and_a_ceiling_stained_glass_of_the_Solway_Hotel.jpg" target="_blank" rel="noopener" title="Photo Aleksa Aleksi, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-solvay-stair.webp" width="480" height="360" alt="Horta’s Hôtel Solvay, the stair" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Horta’s Hôtel Solvay, the stair</span><span class="cdo-refs__use">the stair’s glass vault</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Solvay_-_Internal_Garden_(Second_Floor).jpg" target="_blank" rel="noopener" title="Photo Brigade Piron, CC BY 3.0"><img src="/media/chateau-des-oiseaux/ref-solvay-glass.webp" width="480" height="360" alt="Hôtel Solvay, a glass wall" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Hôtel Solvay, a glass wall</span><span class="cdo-refs__use">the coloured glass</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Prague_Praha_2014_Holmstad_obnesci_dum_representasjonshuset_tak_ceiling.jpg" target="_blank" rel="noopener" title="Photo Øyvind Holmstad, CC BY-SA 3.0"><img src="/media/chateau-des-oiseaux/ref-smetana.webp" width="480" height="360" alt="Municipal House, Prague" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Municipal House, Prague</span><span class="cdo-refs__use">the galleries’ ceilings</span></li>
+</ul>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/atrium.webp" width="1600" height="900" alt="A two-storey hall under a glass roof, ringed by slender grey-green cast-iron columns and arches with curling ironwork, the staircase seen through the far arcade" loading="lazy" decoding="async"><figcaption class="caption">The courtyard hall, 18 by 17.5 m: grey-green cast iron rising two storeys to the glass, after the Grand Palais.</figcaption></figure>
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/vestibule.webp" width="1600" height="900" alt="A stone vestibule with ribbed vaults on clustered columns, and a tall oak and glass double door under a rose window, flanked by traceried windows" loading="lazy" decoding="async"><figcaption class="caption">The vestibule, after Highclere’s: nine rib-vaulted bays on clustered stone columns, and an oak and glass door under a rose window.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/stair.webp" width="1600" height="900" alt="The grand staircase from below: two flights with Art Nouveau iron railings meeting at a landing, and an arched door to the dining room beneath it" loading="lazy" decoding="async"><figcaption class="caption">The grand staircase. Its iron railings, whiplash stems and gilded buds, all lead the eye to the dining room’s door under the landing.</figcaption></figure>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/stair-vault.webp" width="1600" height="900" alt="Looking straight up at a coloured glass vault over the staircase, with iron ribs fanning out from the corners" loading="lazy" decoding="async"><figcaption class="caption">The glass vault over the staircase, 13.3 by 7.2 m, its ribs fanning out as in Horta’s Hôtel Solvay.</figcaption></figure>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">05</p>
+<span class="heading-3">A style for every room</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>Inside, the castle is a high Victorian house with a different style in each room, which is Highclere’s own character. I asked that the rooms each have a personality of their own, not one room in different colours. Each of the six great rooms was researched in its historical original before it was built. The three on the first floor have vaults that rise into the roof, and to bring daylight into them I added fifteen dormers, each with a white light shaft down to an opening in the vault.</p>
+<p>Every pattern is real: silk damasks from museum collections, original Morris &amp; Co. wallpapers, Watanabe Seitei’s designs for the oval bird paintings of the Kachō-no-Ma, Martinet’s plates for Buffon’s birds, Le Brun’s and Tiepolo’s ceiling studies, photographic materials from Poly Haven and ambientCG. Nothing was painted from imagination.</p>
+</div>
+</div>
+
+<div class="cdo-refs">
+<p class="cdo-refs__head"><span class="lbl">references</span>Photographs of the rooms each great room was modelled on; the rooms as built follow.</p>
+<ul class="cdo-refs__list">
+<li><a href="https://commons.wikimedia.org/wiki/File:2023-06-03_Palace_and_park_of_Versailles_19.jpg" target="_blank" rel="noopener" title="Photo Thomas1313, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-ballroom.webp" width="480" height="360" alt="Hall of Mirrors, Versailles" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Hall of Mirrors, Versailles</span><span class="cdo-refs__use">the ballroom</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:2023-06-03_Palace_and_park_of_Versailles_15.jpg" target="_blank" rel="noopener" title="Photo Thomas1313, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-ballroom-vault.webp" width="480" height="360" alt="its vault, by Le Brun" loading="lazy" decoding="async"></a><span class="cdo-refs__place">its vault, by Le Brun</span><span class="cdo-refs__use">the ballroom’s vault</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Le_Grand_Salon_des_appartements_Napol%C3%A9on_III_(Louvre).jpg" target="_blank" rel="noopener" title="Photo איתן קרסנטי, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-music.webp" width="480" height="360" alt="Napoleon III Apartments, Louvre" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Napoleon III Apartments, Louvre</span><span class="cdo-refs__use">the music room</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Wien_-_Oberes_Belvedere,_Marmorsaal.JPG" target="_blank" rel="noopener" title="Photo C.Stadler/Bwag, CC BY-SA 4.0"><img src="/media/chateau-des-oiseaux/ref-drawing.webp" width="480" height="360" alt="Marble Hall, Upper Belvedere" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Marble Hall, Upper Belvedere</span><span class="cdo-refs__use">the drawing room</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:20220524_quad_6_05.jpg" target="_blank" rel="noopener" title="Photo Cabinet Public Relations Office, Japan, CC BY 4.0"><img src="/media/chateau-des-oiseaux/ref-flowers.webp" width="480" height="360" alt="Kachō-no-Ma, Akasaka Palace" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Kachō-no-Ma, Akasaka Palace</span><span class="cdo-refs__use">the Room of Flowers</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Hotel_de_Soubise_-_Salon_ovale_de_la_princesse_3.JPG" target="_blank" rel="noopener" title="Photo Chatsam, CC BY-SA 3.0"><img src="/media/chateau-des-oiseaux/ref-birds.webp" width="480" height="360" alt="Salon de la Princesse, Hôtel de Soubise" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Salon de la Princesse, Hôtel de Soubise</span><span class="cdo-refs__use">the Room of Birds</span></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Leon_Panetta_given_tour_of_the_House_of_Lords.jpg" target="_blank" rel="noopener" title="Photo Erin A. Kirk-Cuomo, Public domain"><img src="/media/chateau-des-oiseaux/ref-dining.webp" width="480" height="360" alt="Pugin’s House of Lords" loading="lazy" decoding="async"></a><span class="cdo-refs__place">Pugin’s House of Lords</span><span class="cdo-refs__use">the dining room</span></li>
+</ul>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/ballroom.webp" width="1600" height="900" alt="A long ballroom in white, red and green marble with gilded capitals, arched mirrors facing arched windows, and a painted, gilded vault" loading="lazy" decoding="async"><figcaption class="caption">The ballroom, after the Hall of Mirrors: white, Rance red and Campan green marble, mirrored arches facing the windows, the vault 12.3 m up.</figcaption></figure>
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/ballroom-vault.webp" width="1600" height="900" alt="The ballroom’s vault from below: painted panels in gilded frames, oval windows and a chandelier" loading="lazy" decoding="async"><figcaption class="caption">Its vault, with Le Brun’s The King Governs Alone at the centre.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/music.webp" width="1600" height="900" alt="A dome seen from below in ivory and gold, ringed by round windows, with a painted sky at its crown" loading="lazy" decoding="async"><figcaption class="caption">The music room, Napoleon III: ivory and gold, twelve round windows at the foot of an elliptical dome painted with Lenepveu’s study for the Paris Opéra.</figcaption></figure>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/flowers.webp" width="1600" height="900" alt="A dark wood-panelled hall with oval painted medallions on the walls, a coffered ceiling, armchairs and a large carpet" loading="lazy" decoding="async"><figcaption class="caption">The Room of Flowers, after the Kachō-no-Ma of the Akasaka Palace: Henri II panelling, thirty oval paintings of flowers and birds, a ceiling of 36 coffers.</figcaption></figure>
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/drawing.webp" width="1600" height="900" alt="A pale pink and blue-grey room with stucco ornament, small arches around a coved ceiling and an oval painting at its centre" loading="lazy" decoding="async"><figcaption class="caption">The drawing room, Central European Baroque after Melk, the Belvedere and Würzburg, with Tiepolo’s ceiling study in its oval dome.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/birds.webp" width="1600" height="900" alt="A light grey-green room with gilded rococo ornament, tall arched windows, a piano, scattered chairs and a ceiling painted as sky" loading="lazy" decoding="async"><figcaption class="caption">The Room of Birds, rococo after the Hôtel de Soubise and Sanssouci: grey-green panelling, gilded rocaille, 34 painted birds, a ceiling of sky.</figcaption></figure>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/dining.webp" width="1600" height="900" alt="A Gothic Revival dining room seen through an oak screen of arches, with linenfold panelling, beamed ceiling and leather sofas in the foreground" loading="lazy" decoding="async"><figcaption class="caption">The dining room, Gothic Revival after Pugin: two oak screens divide it into the dining hall, a breakfast and serving end, and a room for drinks before dinner.</figcaption></figure>
+<div class="gallery-grid wide-fig" style="--columns: 2; --gutter: 1rem; --mobile-columns: 1">
+<figure><img class="media" src="/media/chateau-des-oiseaux/billiards.webp" width="1600" height="900" alt="A billiard room with a green table, star-patterned tiles below the dado, red and white horseshoe arches and a red curtain" loading="lazy" decoding="async"><figcaption class="caption">The billiard room, Moorish: star tiles, red and white horseshoe arches, and a muqarnas dome in its tower.</figcaption></figure>
+<figure><img class="media" src="/media/chateau-des-oiseaux/library.webp" width="1600" height="900" alt="Tall mahogany bookcases with gilded details full of books, and a library ladder" loading="lazy" decoding="async"><figcaption class="caption">The library, after Highclere’s: mahogany bookcases with gilding. It was the sample for every room’s furniture.</figcaption></figure>
+</div>
+<figure class="wide-fig"><img class="media" src="/media/chateau-des-oiseaux/bedroom.webp" width="1600" height="900" alt="A bedroom with crimson damask walls, a canopied bed, a fireplace, portraits and a folding screen" loading="lazy" decoding="async"><figcaption class="caption">The master bedroom, after Highclere’s Stanhope Bedroom: crimson Italian damask.</figcaption></figure>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">06</p>
+<span class="heading-3">Furniture and paintings</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>About 1,300 pieces of furniture fill 49 rooms. For every room the style and the arrangement were found in historical sources first. The pieces are mixed the way a family house collects them over generations: Chippendale, shield-back, balloon-back and Regency chairs, Louis XV seats, buttoned sofas, chaises longues, four-poster, hanging-canopy and Polish beds. There are rules for placing them too: a bench or a chest at the foot of a bed, a chaise by the window, a clear way round every bed, and a collision check over the whole house. Fabrics, leather and mahogany are textured from photographs of museum originals, and the bedding and curtains were remade several times until they fell naturally.</p>
+<p>385 paintings and tapestries hang at the sizes of the originals, in eight kinds of frame matched to their schools: Fontainebleau, Rembrandt, Dutch still lifes and landscapes, Venetian views, Van Dyck, Holbein, Velázquez, Caravaggio, La Tour. The Unicorn Purifies the Water hangs over the staircase landing. My rules: no famous masterpieces, nothing modern, only anonymous English country-house portraits may repeat; a single picture centred near eye level, a group no higher than the moulding; pictures on hidden hooks, not long cords; and pictures give way to furniture.</p>
+</div>
+</div>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">07</p>
+<span class="heading-3">The grand collection</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>These are the works I chose for the house: {{ art.count }} paintings and tapestries, hung in {{ art.hung }} places, since a few anonymous English portraits appear in more than one room. Below, each room’s wall shows its works at their true sizes against one another, from the Unicorn tapestries, almost four metres high, to still lifes the size of a hand.</p>
+</div>
+</div>
+
+<div class="cdo-coll">
+{%- for g in art.groups %}{% for w in g.works %}{% if w.id == "boy_apple" %}
+<div class="cdo-wall cdo-example">
+  <p class="cdo-wall__name"><span class="lbl">an example</span>{{ w.t }}, over the library fireplace</p>
+  <div class="cdo-example__body">
+    <button type="button" class="cdo-art cdo-art--example" style="--w: {{ w.w }}; --h: {{ w.h }}" data-same="{{ w.t | escape }}" aria-label="Open {{ w.t | escape }}"><img src="{{ w.img }}" width="{{ w.pw }}" height="{{ w.ph }}" alt="{{ w.a | escape }}, {{ w.t | escape }}" loading="lazy" decoding="async"></button>
+    <div class="cdo-example__note">
+      <span class="cdo-coll__disc" aria-hidden="true">open</span>
+      <p><span class="cdo-coll__verb">Click</span> this work, or any of those below, to open it: artist, date, size, the room it hangs in and the source of its photograph. This one was painted by Michael Taylor for the film The Grand Budapest Hotel.</p>
+    </div>
+  </div>
+</div>
+{%- endif %}{% endfor %}{% endfor %}
+{%- for g in art.groups %}{% if g.works.length %}
+<section class="cdo-wall" aria-labelledby="cdo-wall-{{ g.key }}">
+  <h3 class="cdo-wall__name" id="cdo-wall-{{ g.key }}"><span class="lbl">{{ g.works.length }} {{ "work" if g.works.length == 1 else "works" }}</span>{{ g.label }}</h3>
+  <ul class="cdo-wall__works">
+  {%- for w in g.works %}
+    <li><button type="button" class="cdo-art" style="--w: {{ w.w }}; --h: {{ w.h }}" data-t="{{ w.t | escape }}" data-a="{{ w.a | escape }}" data-d="{{ w.d | escape }}" data-size="{{ w.h }} × {{ w.w }} cm" data-room="{{ g.label | escape }}"{% if w.also %} data-also="{{ w.also | escape }}"{% endif %}{% if w.note %} data-note="{{ w.note | escape }}"{% endif %} data-lic="{{ w.lic | escape }}"{% if w.by %} data-by="photo {{ w.by | escape }}"{% endif %}{% if w.page %} data-page="{{ w.page }}"{% endif %} aria-label="{{ w.a | escape }}, {{ w.t | escape }}"><img src="{{ w.img }}" width="{{ w.pw }}" height="{{ w.ph }}" alt="{{ w.a | escape }}, {{ w.t | escape }}" loading="lazy" decoding="async"></button></li>
+  {%- endfor %}
+  </ul>
+</section>
+{%- endif %}{% endfor %}
+<section class="cdo-wall" aria-labelledby="cdo-wall-rooms">
+  <h3 class="cdo-wall__name" id="cdo-wall-rooms"><span class="lbl">not to scale</span>Ceilings, panels and wallpapers</h3>
+  <ul class="cdo-wall__works">
+  {%- for w in art.rooms %}
+    <li><button type="button" class="cdo-art cdo-art--free" style="--w: {{ w.pw }}; --h: {{ w.ph }}" data-t="{{ w.t | escape }}" data-a="{{ w.a | escape }}" data-d="{{ w.d | escape }}" data-room="{{ w.room | escape }}" data-lic="{{ w.lic | escape }}" data-page="{{ w.page }}" aria-label="{{ w.a | escape }}, {{ w.t | escape }}"><img src="{{ w.img }}" width="{{ w.pw }}" height="{{ w.ph }}" alt="{{ w.a | escape }}, {{ w.t | escape }}" loading="lazy" decoding="async"></button></li>
+  {%- endfor %}
+  </ul>
+</section>
+</div>
+
+<span class="cdo-cursor" aria-hidden="true"><span>open</span></span>
+
+<dialog class="cdo-view" aria-label="A work from the collection">
+  <div class="cdo-view__in">
+    <div class="cdo-view__pic"><img alt=""></div>
+    <div class="cdo-view__text">
+      <p class="cdo-view__title"></p>
+      <p class="cdo-view__artist"></p>
+      <dl class="spec cdo-view__facts"></dl>
+      <div class="cdo-view__nav">
+        <button type="button" data-go="-1" aria-label="Previous work">←</button>
+        <span class="lbl cdo-view__count"></span>
+        <button type="button" data-go="1" aria-label="Next work">→</button>
+        <button type="button" class="cdo-view__close">close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+<div class="column-unit" style="--span: 4">
+<p class="lbl">08</p>
+<span class="heading-3">Light and the film</span>
+</div>
+<div class="column-unit" style="--span: 8">
+<p>I asked for photographic materials and light. Everything is rendered with Cycles, Blender’s path tracer: stone, brick, slate and wood from photographic textures, a sun and sky for daylight, the rooms lit mainly by their windows, the glass roofs and the dormer shafts, with the chandeliers and sconces lit as well. For the renders, an avenue, hedges and a ring of woods are added around the house.</p>
+<p>The film runs a minute and a half in 26 shots: down the avenue, round the house from the air, over the roofs and the lantern, up the façade and the steps, through the vestibule into the hall, up the staircase, through the library, the salon, the billiard room, the dining room and the rooms of flowers and birds, up into the vaults of the ballroom, the music room and the drawing room, into the master bedroom and the study, and out again at sunset. Each frame took 13 to 33 seconds at 128 samples per pixel.</p>
+<p>A second version fixed what the first showed: black patches where faces overlapped on the porch and its railings (692 parts moved apart), and flicker between frames on the staircase and in the galleries, measured frame by frame and lowered with more light. I also asked for three dormers on the roof over the staircase, so daylight falls through the coloured glass onto the landing, and for the lamps of the galleries and the hall to be lit. It all rendered on my own laptop, one heavy job at a time, watched for memory and temperature and paused when they ran high.</p>
+</div>
+</div>
+
+<p class="spec-note credit">Works in the collection reproduced from photographs under Creative Commons licences, which ask for credit:
+{%- for g in art.groups %}{% for w in g.works %}{% if "BY" in w.lic %} {{ w.a }}, <a href="{{ w.page }}" target="_blank" rel="noopener">{{ w.t }}</a>, photo {{ w.by }}, {{ w.lic }};{% endif %}{% endfor %}{% endfor %}
+and Boy with Apple, painted by Michael Taylor for the film The Grand Budapest Hotel, © Michael Taylor. Every other painting, tapestry, print and wallpaper is in the public domain, its photograph public domain or CC0; each is linked to its source on Wikimedia Commons from the collection above. Reference photographs, from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:00_0881_Chambord_Castle_(Ch%C3%A2teau_Chambord).jpg" target="_blank" rel="noopener">00 0881 Chambord Castle (Château Chambord)</a>, W. Bulach, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:5_Chambord_(7)_(13007852035).jpg" target="_blank" rel="noopener">5 Chambord (7) (13007852035)</a>, xorge, CC BY-SA 2.0; <a href="https://commons.wikimedia.org/wiki/File:Drechsler_Palace.jpg" target="_blank" rel="noopener">Drechsler Palace</a>, Salome mi, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Budapest,_Drechsler-palota,_11.jpg" target="_blank" rel="noopener">Budapest, Drechsler-palota, 11</a>, Christo, CC0; <a href="https://commons.wikimedia.org/wiki/File:Grand_Palaais_501590_fh000032.jpg" target="_blank" rel="noopener">Grand Palaais 501590 fh000032</a>, David Monniaux, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Grand_Palais_-_PA00088877_-_Bonhams_2013_-_Vue_d%27ensemble_-_009.jpg" target="_blank" rel="noopener">Grand Palais - PA00088877 - Bonhams 2013 - Vue d&#x27;ensemble - 009</a>, Thesupermat, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:The_landing_on_the_staircase_to_the_first_floor,_featuring_a_mosaic_and_a_ceiling_stained_glass_of_the_Solway_Hotel.jpg" target="_blank" rel="noopener">The landing on the staircase to the first floor, featuring a mosaic and a ceiling stained glass of the Solway Hotel</a>, Aleksa Aleksi, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Solvay_-_Internal_Garden_(Second_Floor).jpg" target="_blank" rel="noopener">Hôtel Solvay - Internal Garden (Second Floor)</a>, Brigade Piron, CC BY 3.0; <a href="https://commons.wikimedia.org/wiki/File:Prague_Praha_2014_Holmstad_obnesci_dum_representasjonshuset_tak_ceiling.jpg" target="_blank" rel="noopener">Prague Praha 2014 Holmstad obnesci dum representasjonshuset tak ceiling</a>, Øyvind Holmstad, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:2023-06-03_Palace_and_park_of_Versailles_19.jpg" target="_blank" rel="noopener">2023-06-03 Palace and park of Versailles 19</a>, Thomas1313, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:2023-06-03_Palace_and_park_of_Versailles_15.jpg" target="_blank" rel="noopener">2023-06-03 Palace and park of Versailles 15</a>, Thomas1313, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Le_Grand_Salon_des_appartements_Napol%C3%A9on_III_(Louvre).jpg" target="_blank" rel="noopener">Le Grand Salon des appartements Napoléon III (Louvre)</a>, <bdi>איתן קרסנטי</bdi>, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Wien_-_Oberes_Belvedere,_Marmorsaal.JPG" target="_blank" rel="noopener">Wien - Oberes Belvedere, Marmorsaal</a>, C.Stadler/Bwag, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:20220524_quad_6_05.jpg" target="_blank" rel="noopener">20220524 quad 6 05</a>, Cabinet Public Relations Office, Japan, CC BY 4.0; <a href="https://commons.wikimedia.org/wiki/File:Hotel_de_Soubise_-_Salon_ovale_de_la_princesse_3.JPG" target="_blank" rel="noopener">Hotel de Soubise - Salon ovale de la princesse 3</a>, Chatsam, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Leon_Panetta_given_tour_of_the_House_of_Lords.jpg" target="_blank" rel="noopener">Leon Panetta given tour of the House of Lords</a>, Erin A. Kirk-Cuomo, Public domain. Materials from Poly Haven and ambientCG (CC0). Music: J. S. Bach, Air on the G String, played by the United States Air Force Strings (public domain).</p>
