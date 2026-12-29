@@ -107,7 +107,7 @@ This writes a web-sized WebP (or an MP4 loop if the source is an animated GIF) a
 ## Deploying
 
 - **GitHub Pages:** `.github/workflows/deploy.yml` builds and publishes on every push to `main`. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
-- **Custom domain:** add `yuhanwang.net` under **Settings → Pages → Custom domain**, then point the domain's DNS at GitHub Pages ([guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)). The domain is currently registered through Cargo. You'll need to manage its DNS there, or transfer it to a registrar, before Cargo's plan ends.
+- **Custom domain:** add `yuhanwang.net` under **Settings → Pages → Custom domain**, then point the domain's DNS at GitHub Pages ([guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)). The domain is registered with Cloudflare, which also runs its DNS (moved there from Cargo in 2026).
 - **Vercel (later):** import the repo. Vercel detects Eleventy on its own (build `npm run build`, output `_site`).
 
 ## Migration notes
