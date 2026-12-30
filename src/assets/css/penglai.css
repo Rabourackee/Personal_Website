@@ -1,0 +1,363 @@
+/* Penglai. Standard page; components prefixed pl-. The Chinese passages are set
+   upright in a Song face cut down to the characters used (fonts/penglai). */
+@import url("../fonts/penglai/fonts.css");
+
+.pl-zh,
+.pl-text__zh {
+  font-family: "Noto Serif SC Penglai", "Songti SC", "Noto Serif TC", SimSun, serif;
+}
+
+/* ------------------------------------------------------------ passages */
+
+.pl-texts {
+  display: grid;
+  gap: clamp(48px, 6vw, 96px);
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.pl-text {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(20px, 2.6vw, 44px);
+  align-items: start;
+}
+
+.pl-text > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.pl-text__words {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: clamp(18px, 2vw, 36px);
+}
+
+/* read from the right, as in the books */
+.pl-text__zh {
+  flex: none;
+  writing-mode: vertical-rl;
+  max-height: 17em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: clamp(17px, 1.45vw, 23px);
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0.08em;
+}
+
+.pl-text__en {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pl-text__en p {
+  margin: 0;
+}
+
+.pl-text__en .pl-text__src {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.pl-text__en .pl-text__use {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pl-text__use .lbl {
+  display: block;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 1100px) {
+  .pl-text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------ the pictures: rows of one height */
+
+.pl-hint {
+  font-weight: 600;
+}
+
+.pl-wall {
+  --row: clamp(200px, 25vw, 380px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 16px;
+  margin: clamp(32px, 4vw, 56px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-wall li {
+  flex: var(--r) 1 calc(var(--r) * var(--row));
+  max-width: calc(var(--r) * var(--row) * 1.5);
+  min-width: 0;
+}
+
+.pl-art {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.pl-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.6s var(--ease);
+}
+
+@media (hover: hover) {
+  .pl-art:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.pl-art:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.pl-art__t,
+.pl-art__d {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.pl-art__t {
+  margin-top: 8px;
+}
+
+.pl-art__d {
+  color: var(--ink-2);
+}
+
+.pl-view {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.pl-view__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: clamp(20px, 3vw, 48px);
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(16px, 2.4vw, 36px);
+}
+
+.pl-view__pic {
+  min-height: 0;
+}
+
+.pl-view__pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pl-view__side {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pl-view__side p {
+  margin: 0;
+}
+
+.pl-view__side .pl-view__t {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.pl-view__side .pl-view__a {
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.pl-view__side .pl-view__note {
+  margin-top: 20px;
+}
+
+.pl-view__side .pl-view__src {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.pl-view__nav {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 13px;
+}
+
+.pl-view__nav [data-close] {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .pl-view__in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+/* ------------------------------------------------------------ the climb: gates at their true relative heights */
+
+.pl-climb {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-climb li {
+  box-sizing: border-box;
+  height: calc(64px + var(--h) * 1.05px);
+  padding: 8px 10px 0 0;
+  border-top: 1px solid var(--ink);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.pl-climb b {
+  display: block;
+  font-weight: 600;
+}
+
+.pl-climb span {
+  color: var(--ink-2);
+}
+
+.mobile .pl-climb {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mobile .pl-climb li {
+  display: flex;
+  gap: 12px;
+  height: auto;
+  padding: 8px 0;
+  border-top-color: var(--line);
+}
+
+.mobile .pl-climb b {
+  flex: 0 0 76px;
+}
+
+/* ------------------------------------------------------------ small references */
+
+.pl-refs {
+  display: grid;
+  grid-template-columns: var(--lab) minmax(0, 1fr);
+  gap: 12px 24px;
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.pl-refs__head {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.pl-refs__head .lbl {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.pl-refs__list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-refs__list a {
+  display: block;
+}
+
+.pl-refs__list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.pl-refs__place,
+.pl-refs__use {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.pl-refs__place {
+  margin-top: 7px;
+}
+
+.pl-refs__use {
+  color: var(--ink-2);
+}
+
+.pl-refs__use::before {
+  content: "→ ";
+}
+
+.mobile .pl-refs {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mobile .pl-refs__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pl-list {
+  margin: 1em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}

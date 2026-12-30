@@ -1,0 +1,274 @@
+---
+title: "Penglai"
+section: "interests"
+order: 28.7
+year: "2026"
+topics: ["Chinese Architecture", "3D Environment", "Film"]
+film: "u0PUvnggxZk"         # YouTube id; screens in the gallery theater
+cover: "/media/penglai/cover.webp"
+description: "Penglai, the island of the immortals, built as a 3D model from what the old books say of it, with Tang and Song architecture, and shown in a film of thirty seconds."
+styles: ["/assets/css/penglai.css"]
+scripts: ["/assets/js/embed.js", "/assets/js/penglai.js"]
+templateEngineOverride: njk
+passages:
+  - img: p-jar
+    zh: "形如壺器。此三山上廣、中狹、下方，皆如工製，犹華山之似削成。"
+    en: "They are shaped like jars. The three mountains are broad above, narrow in the middle and square below, all as if made by craftsmen, as Mount Hua seems cut with a blade."
+    src: "Shiyi ji (Forgotten Tales), book 1, 4th century"
+    use: "The outline of the whole island. The top is about 520 by 575 m, the waist three quarters of that, and the foot spreads out again, wider than the top and nearly square."
+    alt: "The island from the air: a wide top of rock and trees overhanging a narrow waist, and a broad foot in the sea"
+  - img: p-cloud
+    zh: "未至，望之如雲；及到，三神山反居水下。臨之，風輒引去，終莫能至云。"
+    en: "Before they arrived, it looked from afar like clouds; when they came near, the three sacred mountains were under the water instead. When they drew close, the wind led them away, and in the end no one could reach it."
+    src: "Sima Qian, Shiji (Records of the Grand Historian), book 28, 1st century BCE"
+    use: "How the film begins. The island is first a shape in the mist, and a belt of cloud stays round its waist."
+    alt: "The island as a pale shape in the mist over a dark sea"
+  - img: p-sea
+    zh: "外別有圓海繞山，圓海水正黑，而謂之冥海也。无風而洪波百丈，不可得往來。"
+    en: "Another sea, a round one, circles the mountain. Its water is pure black, and it is called the Dark Sea. Without any wind its waves rise a thousand feet, and no one can cross it."
+    src: "Hainei shizhou ji (Record of the Ten Continents), on Penglai, about 4th to 6th century"
+    use: "The black sea and its long swell, breaking white only at the foot of the rocks."
+    alt: "Black water with long waves at the foot of the cliffs, and small buildings at the shore"
+  - img: p-gold
+    zh: "其上臺觀皆金玉，其上禽獸皆純縞。珠玕之樹皆叢生，華實皆有滋味，食之皆不老不死。"
+    en: "The terraces and towers on it are all of gold and jade, and its birds and beasts are all pure white. Trees of pearl and coral grow there in thickets; their flowers and fruit are full of flavour, and whoever eats them neither ages nor dies."
+    src: "Liezi, “The Questions of Tang”"
+    use: "Gold tiles on the main hall and white, jade-like bases and railings under the others. White trees that bear pearls and gold fruit grow among the pines."
+    alt: "The gilded roof of the main hall, close: rows of tiles, a green ridge, and red and green brackets under the eaves"
+  - img: p-cranes
+    zh: "其物禽獸盡白，而黃金銀為宮闕。"
+    en: "Its birds and beasts are all white, and its palaces are of gold and silver."
+    src: "Shiji, book 28"
+    use: "Every bird in the film is a white crane."
+    alt: "White cranes flying past an overhanging cliff with a waterfall, above the clouds"
+  - img: p-palace
+    zh: "上有九老丈人，九天真王宮，盖太上真人所居。唯飛仙有能到其處耳。"
+    en: "On it are the Nine Elders and the Palace of the True King of the Nine Heavens, the dwelling of the highest Perfected. Only flying immortals can reach the place."
+    src: "Hainei shizhou ji, on Penglai"
+    use: "The name of the main hall: 九天真王宮, the Palace of the True King of the Nine Heavens."
+    alt: "The main hall with two gilded roofs above a great stone terrace, incense smoke and tall banners in front"
+  - img: p-towers
+    zh: "僊人好樓居。"
+    en: "Immortals like to live in towers."
+    src: "The magician Gongsun Qing to Emperor Wu of Han, in Shiji, book 28"
+    use: "Apart from the main hall, most of the buildings have two storeys or more: gate towers, corner towers, the Tower for Watching Immortals (望仙樓), the Mirage Towers (蜃樓)."
+    alt: "Red towers of several storeys with blue-green roofs, climbing the side of a ravine"
+  - img: p-lake
+    zh: "命曰太液池，中有蓬萊、方丈、瀛洲、壺梁，象海中神山龜魚之屬。"
+    en: "It was named the Taiye Pond, and in it were Penglai, Fangzhang, Yingzhou and Huliang, made in the likeness of the sacred mountains of the sea, with their turtles and fish."
+    src: "On Emperor Wu’s Jianzhang Palace, in Shiji, book 28"
+    use: "The lotus pond in front of the main hall. An emperor once built Penglai in his pond; here the pond is on Penglai."
+    alt: "A red arched bridge over a pond full of lotus, with a tower behind"
+---
+{#-
+  Source: the write-up "蓬莱仙境模型：考据与设计说明" (Claude Docs, 2026-12-22)
+  and D:\Documents\Claude project files\蓬莱仙境. Stills are frames of the film
+  (film/frames). The passages were checked against zh.wikisource.org. The
+  Chinese font is a subset: see assets/fonts/penglai/fonts.css.
+-#}
+{% macro sec(n, title) %}<div class="column-unit" style="--span: 4">
+<p class="lbl">{{ n }}</p>
+<span class="heading-3">{{ title }}</span>
+</div>{% endmacro %}
+{% macro wide(img, alt, cap) %}<figure class="wide-fig">
+<img class="media" src="/media/penglai/{{ img }}.webp" width="1920" height="1080" alt="{{ alt }}" loading="lazy" decoding="async">
+<figcaption class="caption">{{ cap }}</figcaption>
+</figure>{% endmacro %}
+{% macro ref(img, page, by, alt, place, use) %}<li><a href="{{ page }}" target="_blank" rel="noopener" title="{{ by }}"><img src="/media/penglai/ref-{{ img }}.webp" width="480" height="360" alt="{{ alt }}" loading="lazy" decoding="async"></a><span class="pl-refs__place">{{ place }}</span><span class="pl-refs__use">{{ use }}</span></li>{% endmacro %}
+{% macro art(img, w, h, t, a, d, note, src, page) %}<li style="--r: {{ (w / h) | round(3) }}"><button type="button" class="pl-art" data-t="{{ t }}" data-a="{{ a }}" data-d="{{ d }}" data-note="{{ note }}" data-src="{{ src }}" data-page="{{ page }}"><img src="/media/penglai/art-{{ img }}.webp" width="{{ w }}" height="{{ h }}" alt="{{ t }}, {{ a }}" loading="lazy" decoding="async"></button><span class="pl-art__t">{{ t }}</span><span class="pl-art__d">{{ a }}, {{ d }}</span></li>{% endmacro %}
+{% set C = "https://commons.wikimedia.org/wiki/File:" %}
+<div class="column-set" style="--columns: 12; --gutter: 2rem"><div class="column-unit" style="--span: 4">
+<dl class="spec">
+  <div><dt>name</dt><dd><span class="pl-zh" lang="zh-Hant">蓬萊仙境</span></dd></div>
+  <div><dt>time</dt><dd>2026</dd></div>
+  <div><dt>team</dt><dd>Personal project</dd></div>
+  <div><dt>type</dt><dd>Research, 3D model, film</dd></div>
+  <div><dt>modelling</dt><dd>With Claude, as Python scripts in Blender</dd></div>
+  <div><dt>size</dt><dd>Summit 520 × 575 m, highest peak about 340 m</dd></div>
+  <div><dt>film</dt><dd>30 s, seven shots, 1920 × 1080, 60 fps</dd></div>
+</dl>
+</div><div class="column-unit" style="--span: 8">
+
+<p class="lede">Penglai is the island in the eastern sea where the immortals live. Emperors sent ships to find it, and none arrived. This is a model of it, built from what the old books say.</p>
+
+<p>For more than two thousand years people have described the place in detail without having seen it: the shape of its mountain, the colour of its sea, what its palaces are made of, the name of the main one. I took those sentences as a brief. Where the books say what something looks like, the model follows them. Where they only say “palace”, it is built the way the Tang and Song built, by the rules of the <cite>Yingzao fashi</cite> and the measurements of a hall that still stands.</p>
+
+</div></div>
+
+<figure class="app app--film" data-app="https://www.youtube-nocookie.com/embed/u0PUvnggxZk?autoplay=1&amp;rel=0&amp;playsinline=1" data-allow="autoplay; encrypted-media; fullscreen; picture-in-picture" data-title="Penglai, the film">
+  <div class="app-frame">
+    <img src="/media/penglai/film-poster.webp" width="1600" height="900" alt="An island like a jar in a sea of cloud: a crown of stone peaks, a gilded palace on the flat top below them, red bridges to smaller rocks" decoding="async">
+    <button type="button" class="app-play" hidden>play the film</button>
+  </div>
+  <figcaption class="app-bar"><span class="lbl">film · 30 s</span><a class="go go--accent" href="https://youtu.be/u0PUvnggxZk" target="_blank" rel="noopener">watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("01", "What the books say") }}
+<div class="column-unit" style="--span: 8">
+<p>The passages come from four books: the <cite>Liezi</cite>, Sima Qian’s history, and two later collections of marvels. They do not agree on everything, but together they give a shape, a sea, materials, animals, plants and names. Each is shown beside the part of the model it decided.</p>
+</div>
+</div>
+
+<div class="pl-texts">
+{%- for p in passages %}
+<article class="pl-text">
+  <img class="media" src="/media/penglai/{{ p.img }}.webp" width="1200" height="800" alt="{{ p.alt }}" loading="lazy" decoding="async">
+  <div class="pl-text__words">
+    <blockquote class="pl-text__zh" lang="zh-Hant">{{ p.zh }}</blockquote>
+    <div class="pl-text__en">
+      <p class="pl-text__tr">{{ p.en }}</p>
+      <p class="pl-text__src">{{ p.src }}</p>
+      <p class="pl-text__use"><span class="lbl">in the model</span>{{ p.use }}</p>
+    </div>
+  </div>
+</article>
+{%- endfor %}
+</div>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("02", "Three islands left of five") }}
+<div class="column-unit" style="--span: 8">
+<p>The <cite>Liezi</cite> tells how there came to be three. At first there were five islands, and they floated: they had no roots and drifted with the tides. The immortals complained, and the Emperor of Heaven, afraid that they would drift off to the far west, ordered fifteen giant turtles to carry the islands on their heads, in three shifts of sixty thousand years. Then a giant from the land of Longbo came fishing, caught six of the turtles with one line and carried them home. Two islands, Daiyu and Yuanqiao, drifted to the far north and sank. Fangzhang, Yingzhou and Penglai remained.</p>
+<p>So the model has three. Fangzhang and Yingzhou stand far out in the sea, shaped like jars too, since the <cite>Shiyi ji</cite> calls all three by that name: 方壺, 瀛壺, 蓬壺, the Square Jar, the Ocean Jar and the Penglai Jar.</p>
+</div>
+</div>
+
+{{ wide("isles", "The island from above and in front: gates and stairs climbing a ravine to a walled court with a gilded hall, a small gold hall on the peak behind, and another jar-shaped island in the clouds at the left", "The whole island near the end of the film. At the left, in the clouds, one of the other two. Behind the court, the gold hall on the peak.") }}
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("03", "How it has been pictured") }}
+<div class="column-unit" style="--span: 8">
+<p>The picture has nearly as long a history as the text. It begins with incense burners shaped like a mountain in the sea, whose smoke came out between the peaks as cloud, and it goes on through court painting, porcelain, jade and Japanese prints. What they share went into the model: rock in tall columns, towers between the peaks, mushroom-shaped clouds, old pines and cranes.</p>
+<p>These works show that tradition. They were not copied one by one, with one near exception: the painting of cranes over a palace roof, which is also a precise drawing of a roof with its two <i>chiwei</i>.</p>
+<p class="pl-hint"><span class="pl-hint__verb">Click</span> a picture to see it large and read about it.</p>
+</div>
+</div>
+
+<ul class="pl-wall">
+{{ art("yuanjiang", 1200, 2003, "Penglai Island", "Yuan Jiang", "1708", "Yuan Jiang painted palaces with a ruler, in the manner called jiehua, and set them in landscapes like this one: a needle of rock, a sea that is hard to tell from cloud, and a palace on the shore below.", "Wikimedia Commons, public domain", C + "%E8%A2%81%E6%B1%9F%E8%93%AC%E8%8E%B1%E4%BB%99%E5%B2%9B%E5%9B%BE%E8%BD%B4.png") }}
+{{ art("yuanyao", 1500, 2023, "Penglai (detail)", "Yuan Yao", "18th century", "By a painter of the same family workshop as Yuan Jiang. The palace climbs the mountain in steps, roofs appear between the pines, and the rock leans out over the water as the model’s does.", "Wikimedia Commons, public domain", C + "Penglai_mythical_island.jpg") }}
+{{ art("cranes", 1800, 1229, "Auspicious Cranes", "Emperor Huizong of Song", "1112", "On an evening in 1112, cranes gathered over the gate of the palace in Kaifeng, and two settled on the ends of its roof. The emperor took it for a sign that immortals had come, and painted it. The roof is drawn exactly, down to the two ridge ends.", "Liaoning Provincial Museum; Wikimedia Commons, public domain", C + "%E7%91%9E%E9%B9%A4%E5%9B%BE%EF%BC%88%E4%BA%AE%E7%89%88%EF%BC%89.jpg") }}
+{{ art("boshan-gold", 1000, 1500, "Mountain censer inlaid with gold", "Western Han", "2nd century BCE", "A boshanlu from the royal Han tombs at Mancheng. The lid is a mountain rising out of waves, with animals and hunters among the peaks. Incense burned inside and the smoke came out between the peaks as cloud.", "Hebei Museum; photo Gary Todd, CC0", C + "Han_Gilt_Inlay_Bronze_Incense_Burner_(11868020276).jpg") }}
+{{ art("tessai", 1600, 1402, "Mount Penglai, Mountain of Immortals", "Tomioka Tessai", "1924", "Painted by Tessai in the last year of his life. The mountain is blue and green, as in the oldest Chinese landscapes, and cloud cuts it into layers.", "Google Art Project; Wikimedia Commons, public domain", C + "Tomioka_Tessai_-_Mt.Penglai_(Mountain_of_Immortals)_-_Google_Art_Project.jpg") }}
+{{ art("tortoise", 519, 1849, "Mount Penglai on the Back of the Tortoise", "Furuichi Kinga", "19th century", "The story from the Liezi, in ink: the turtle that carries the island. In Japan, where the island is called Hōrai, it became a picture for good fortune, with the rising sun and pines.", "Wikimedia Commons, public domain", C + "Mt._Penglai_on_the_Back_of_the_Tortoise_by_Furuichi_Kinga.jpg") }}
+{{ art("xufu", 1920, 932, "The voyage of Xu Fu", "Utagawa Kuniyoshi", "about 1843", "The First Emperor of Qin sent Xu Fu to sea with young men and women to find the islands and the medicine of immortality. In Japanese legend he landed there and stayed.", "Wikimedia Commons, public domain", C + "La_expedici%C3%B3n_de_Xu_Fu,_por_Utagawa_Kuniyoshi.jpg") }}
+{{ art("jade", 1200, 1214, "Miniature mountain with Daoist paradise", "Qing dynasty", "1736–95", "A boulder of jade carved as the mountain of the immortals: a pavilion under pines, figures on the path. Jade itself was thought to preserve life.", "Cleveland Museum of Art, 1941.594, CC0", "https://clevelandart.org/art/1941.594") }}
+{{ art("plate", 1200, 1087, "Plate with the Isle of the Immortals", "Jingdezhen", "1723–35", "A pavilion rises out of the waves and cranes fly to it with sticks in their beaks. It is a picture for a birthday: each crane adds another tally to the count of years.", "Cleveland Museum of Art, 1956.709, CC0", "https://clevelandart.org/art/1956.709") }}
+{{ art("boshan", 1200, 1633, "Mountain censer", "Western Han", "200–100 BCE", "A plainer boshanlu in bronze. The openings between the peaks are where the smoke came out.", "Cleveland Museum of Art, 1986.46, CC0", "https://clevelandart.org/art/1986.46") }}
+{{ art("lengqian", 1600, 954, "A scene in Penglai", "Ming copy after Leng Qian", "16th–17th century", "Here the island is not a mountain at all but a garden: willows, blue rocks and an open hall, with the immortals at leisure.", "Wikimedia Commons, public domain", C + "Penglai_scene_in_a_copy_of_a_painting_by_Leng_Qian_(Li_Sixun%27s_follower).jpg") }}
+{{ art("album", 1200, 958, "Gods of Fortune at Mount Penglai", "Japan", "mid- to late 19th century", "A page from a sketch album. The gods of fortune have come ashore under the mountain, which a few strokes of ink are enough to suggest.", "Cleveland Museum of Art, 1991.125.q, CC0", "https://clevelandart.org/art/1991.125.q") }}
+</ul>
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("04", "The climb") }}
+<div class="column-unit" style="--span: 8">
+<p>No book says how one walks up. For that I looked at the Wudang Mountains, the Daoist mountain whose temples follow the ridges and ledges and whose route is divided by “heavenly gates” until it ends at a gilded hall on the summit. Most of what stands there is Ming, so the model takes the way it sits on the mountain and not its forms.</p>
+<p>The path starts at the sea, crosses the foot of the island, turns into a ravine under the overhanging cliffs and passes five gates before the court. Where it winds up the rock it has in mind a line on the emperor Huizong’s artificial mountain in Kaifeng, whose steps went “leaning on rocks in the empty air, turning and winding” (倚石排空，周環曲折).</p>
+</div>
+</div>
+
+<ol class="pl-climb">
+<li style="--h: 9"><b>9 m</b><span>Sea Gate</span></li>
+<li style="--h: 22"><b>22 m</b><span>First Heavenly Gate</span></li>
+<li style="--h: 48"><b>34–62 m</b><span>the ravine, Second Heavenly Gate</span></li>
+<li style="--h: 84"><b>84 m</b><span>Third Heavenly Gate</span></li>
+<li style="--h: 112"><b>112 m</b><span>court, pond and main hall</span></li>
+<li style="--h: 216"><b>216 m</b><span>gold hall on the peak</span></li>
+</ol>
+
+{{ wide("climb", "Towers and gates on the ledges of a ravine, joined by stone stairs, under an overhanging cliff with a waterfall", "The ravine. Each building stands on its own stone terrace, turned to follow the slope.") }}
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("05", "How a palace is built") }}
+<div class="column-unit" style="--span: 8">
+<p>The buildings follow the <cite>Yingzao fashi</cite> (營造法式), the Song court’s building manual of 1103. It gives every part of a timber hall as a multiple of one unit, the <i>fen</i>, so a bracket has the same proportions in a pavilion and in a palace and only the unit changes. Every bracket arm, block and slanting lever in the model was shaped on its own from those numbers. No later, Qing forms are used.</p>
+<p>The unit itself comes from the East Hall of Foguang Temple on Mount Wutai, built in 857. The middle bays of the main hall are 5.07 m wide and the end bays 4.41 m, which are the East Hall’s own 17 and 14.8 Tang feet. Inside, the frame repeats its plan of an inner and an outer ring of columns, with its lattice ceiling.</p>
+<p>The main hall has nine bays and two roofs on a terrace of three steps, 9 m high in all, after the Hanyuan Hall of the Daming Palace in Chang’an. Its tiles are gilded copper, not yellow glaze: a Tang source records that the Jinge Temple on Mount Wutai was roofed that way. The ridge ends, 3.1 m tall, are plain and upright like those excavated at the tomb of Emperor Taizong and at the Linde Hall.</p>
+</div>
+</div>
+
+<div class="pl-refs">
+<p class="pl-refs__head"><span class="lbl">references</span>Drawings from the Yingzao fashi, and what is left of the Tang</p>
+<ul class="pl-refs__list">
+{{ ref("fashi-hall", "https://commons.wikimedia.org/wiki/File:Yingzao_Fashi_1.JPG", "Yingzao fashi, public domain", "Line drawing of a section through a timber hall with brackets under two roofs", "Yingzao fashi, 1103", "the frame of a hall") }}
+{{ ref("fashi-gong", "https://commons.wikimedia.org/wiki/File:%E6%96%97%E6%8B%B1_0003.jpg", "Yingzao fashi, public domain", "Woodcut of bracket arms in eight shapes", "Yingzao fashi", "bracket arms") }}
+{{ ref("fashi-colour", "https://commons.wikimedia.org/wiki/File:%E4%BA%94%E5%BD%A9%E9%81%8D%E8%A3%85%E6%96%97%E6%8B%B1.JPG", "Yingzao fashi, public domain", "Line drawing of bracket sets covered in painted ornament", "Yingzao fashi", "painted brackets") }}
+{{ ref("fashi-gate", "https://commons.wikimedia.org/wiki/File:Yingzaofashi_wutoumen.jpg", "Yingzao fashi, public domain", "Line drawing of a gate of two posts with lattice doors", "Yingzao fashi", "the gate at the shore") }}
+{{ ref("foguang", "https://commons.wikimedia.org/wiki/File:Foguang_Temple_8.JPG", "Photo Angus Cepka, CC BY-SA 3.0", "The front of a long red timber hall with deep eaves on large brackets", "Foguang Temple, 857", "bays and module") }}
+{{ ref("hanyuan-model", "https://commons.wikimedia.org/wiki/File:Modell_Hanyuan_Hall.JPG", "Photo Bairuilong, CC BY-SA 4.0", "Relief model of a stepped palace terrace with two projecting wings", "Hanyuan Hall, 663", "the terrace") }}
+{{ ref("chiwei", "https://commons.wikimedia.org/wiki/File:20250913_Chiwei,_Eastern_Wei_to_Northern_Qi_Dynasties.jpg", "Photo Windmemories, CC BY-SA 4.0", "A grey pottery ridge end curving up like a fish tail with a row of fins", "Chiwei, 6th century", "an earlier one of the kind") }}
+</ul>
+</div>
+
+{{ wide("eaves", "The upper roof of the main hall, close: gold tiles, a green glazed ridge ending in upright fins, and rows of red and green brackets under the eaves", "The upper eaves of the main hall: gilded tiles laid one by one, the green ridge with its chiwei, and brackets in seven tiers.") }}
+{{ wide("hall", "The main hall from the court, on its stone terrace with three broad flights of steps, with a tall banner and incense smoke in front", "The Palace of the True King of the Nine Heavens, from the court.") }}
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("06", "What stands in the court") }}
+<div class="column-unit" style="--span: 8">
+<p>Penglai is a Daoist paradise, so its court is furnished like a Tang Daoist temple. There is a rule book for that, the <cite>Fengdao kejie yingshi</cite> (洞玄靈寶三洞奉道科戒營始). It says that bells and chimes must hang in frames (凡鐘磬，皆須作虡懸之), that banners hang from long poles in the courtyard (皆長竿懸之於庭), and it lists fifteen kinds of incense burner, some with “dancing phoenixes and coiling dragons, flying clouds and rolling mist” (舞鳳盤龍，飛雲卷霧).</p>
+<ul class="pl-list">
+<li><b>Gold bell</b>, 2.47 m high, after the Jingyun Bell, cast in 711 for a Daoist temple in Chang’an.</li>
+<li><b>Incense burners</b> on five animal feet, after the gilded silver one of 869 from the crypt of Famen Temple, made about 4.4 times larger for the open air.</li>
+<li><b>Banners</b> with a triangular head, side streamers and a weighted foot, after silk ones from Dunhuang.</li>
+<li><b>Stone pillars</b> with eight sides, carved with the <cite>Daodejing</cite>, after the one of 738 at the Longxing Temple in Yizhou.</li>
+<li><b>Jade chime</b> on the west side of the terrace, across from the bell, and <b>stone lanterns</b> after those of the Bohai kingdom.</li>
+</ul>
+</div>
+</div>
+
+{{ wide("bell", "A gold bell in a red frame and a gold incense burner with smoke rising, on a stone terrace beside the steps", "The bell and one of the incense burners, on the east side of the terrace.") }}
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("07", "Garden and rock") }}
+<div class="column-unit" style="--span: 8">
+<p>The garden follows Genyue (艮嶽), the mountain that Huizong, the painter of the cranes, had built in his capital, and which was destroyed a few years after it was finished. His own account of it survives. It lists the plants, and most of them grow here: plum, apricot, ginkgo (called 鴨腳, “duck’s foot”), bamboo, old pines. It says the stones were left as strange as they were found, without axe or chisel (任其石之怪，不加斧鑿), and that water was stored at the top and let fall.</p>
+<p>One plant is older than that. The <cite>Shiyi ji</cite> gives Penglai a bamboo with green leaves and purple stems (葉靑莖紫), and says that when the wind blows through it the sound is like bells and chimes.</p>
+</div>
+</div>
+
+<div class="pl-refs">
+<p class="pl-refs__head"><span class="lbl">references</span>For the court, the garden and the mountain</p>
+<ul class="pl-refs__list">
+{{ ref("bell", "https://commons.wikimedia.org/wiki/File:%E6%99%AF%E4%BA%91%E9%92%9F-%E8%A5%BF%E5%AE%89%E7%A2%91%E6%9E%97_2023-09-29_01.jpg", "Photo Kcx36, CC BY-SA 4.0", "A large bronze bell with panels of relief", "Jingyun Bell, 711", "the gold bell") }}
+{{ ref("pillar", "https://commons.wikimedia.org/wiki/File:Wutai_Foguang_Si_2013.08.28_10-53-51.jpg", "Photo Zhangzhugang, CC BY-SA 3.0", "A tall eight-sided stone pillar with a carved roof, in front of a pine", "Pillar at Foguang Temple, 877", "one of the kind") }}
+{{ ref("rock", "https://commons.wikimedia.org/wiki/File:Lingering_Garden_-_%E6%B9%96%E7%9F%B3%E5%86%A0%E4%BA%91%E5%B3%B0_20220904.jpg", "Photo 颐园居, CC BY-SA 4.0", "A tall pierced garden rock beside a pavilion", "Lingering Garden, Suzhou", "Taihu stones by the pond") }}
+{{ ref("wudang", "https://commons.wikimedia.org/wiki/File:Wudangshan_pic_7.jpg", "Photo gongfu_king, CC BY-SA 2.0", "A small temple on a ledge in front of snowy mountain ridges", "Wudang Mountains", "building on ledges") }}
+</ul>
+</div>
+
+{{ wide("court", "The court from above: a pond with a red bridge, the gilded hall on its terrace, towers and blossoming trees around it, and the cliffs behind", "The court: gate, pond and bridge, main hall, with towers on both sides and the garden between them.") }}
+
+<div class="column-set section" style="--columns: 12; --gutter: 2rem">
+{{ sec("08", "What is invented") }}
+<div class="column-unit" style="--span: 8">
+<p>The old measures are mythical (the flat top alone is nine thousand <i>li</i> across), so only the shapes were taken. These parts have no source, or depart from one on purpose:</p>
+<ul class="pl-list">
+<li>How narrow the waist is, how far the foot spreads, and the ravine that makes the climb possible.</li>
+<li>Where the gates, towers and bridges stand. They were placed for the view.</li>
+<li>Gold tiles together with a green ridge. Each has a Tang source, but I found no hall that had both.</li>
+<li>Stairs straight up the front of the terrace. The Hanyuan Hall was climbed by long ramps at the sides.</li>
+<li>Glazed roofs everywhere, richer than the Tang or Song would have made them, because the book says gold and jade.</li>
+</ul>
+</div>
+</div>
+
+<div class="credit">
+<p class="lbl">Sources and credits</p>
+<p class="caption">Texts: <a href="https://zh.wikisource.org/wiki/列子/湯問篇">Liezi</a>, <a href="https://zh.wikisource.org/wiki/史記/卷028">Shiji 28</a>, <a href="https://zh.wikisource.org/wiki/海內十洲記">Hainei shizhou ji</a>, <a href="https://zh.wikisource.org/wiki/拾遺記/卷一">Shiyi ji 1</a> and <a href="https://zh.wikisource.org/wiki/拾遺記/卷十">10</a>, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷">Yingzao fashi</a>, <a href="https://zh.wikisource.org/wiki/洞玄靈寶三洞奉道科戒營始">Fengdao kejie yingshi</a>, <a href="https://zh.wikisource.org/wiki/艮嶽記">Genyue ji</a>, all from Chinese Wikisource. The translations are plain working ones made for this page.</p>
+<p class="caption">Paintings and objects: named with each picture; public domain or CC0. Reference photographs, from Wikimedia Commons: Angus Cepka and Zhangzhugang (CC BY-SA 3.0), Bairuilong, Windmemories, Kcx36 and 颐园居 (CC BY-SA 4.0), gongfu_king (CC BY-SA 2.0), cropped. Yingzao fashi drawings: public domain.</p>
+</div>
+
+<dialog class="pl-view" aria-label="Picture">
+  <div class="pl-view__in">
+    <div class="pl-view__pic"><img src="data:," alt=""></div>
+    <div class="pl-view__side">
+      <p class="pl-view__t"></p>
+      <p class="pl-view__a"></p>
+      <p class="pl-view__note"></p>
+      <p class="pl-view__src"><a target="_blank" rel="noopener"></a></p>
+      <div class="pl-view__nav"><button type="button" class="tb" data-go="-1">previous</button><button type="button" class="tb" data-go="1">next</button><span class="pl-view__n"></span><button type="button" class="tb" data-close>close</button></div>
+    </div>
+  </div>
+</dialog>

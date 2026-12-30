@@ -452,7 +452,7 @@ async function init() {
     ctx.font = "400 19px " + SANS;
     spaced(ctx, 1.4);
     ctx.fillText(w.topics.toUpperCase(), 62, 128);
-    const tag = w.live ? "LIVE · PLAYABLE" : w.film ? "FILM · IN THE THEATER" : "";
+    const tag = w.film ? "FILM · IN THE THEATER" : w.live ? "LIVE · PLAYABLE" : "";
     if (tag) {
       ctx.textAlign = "right";
       ctx.fillText(tag, 1200, 128);
@@ -1231,7 +1231,7 @@ async function init() {
 
   // The show for the theater: everything lies flat except the console and its steep flight, and from
   // the foot of that flight a black road runs to the theater's door between towers that rise as the
-  // road goes, the films' posters on the last two.
+  // road goes, the films' posters on the last four.
   function road() {
     const at = (i, j) => j * N + i;
     const P = { lv: base.lv.map(() => 0), solid: base.lv.map(() => false), dark: base.lv.map(() => 0), stairs: [base.stairs[5]], hang: [], rise: new Map(), first: new Set([at(4, 6)]), theater: true };
@@ -1248,7 +1248,10 @@ async function init() {
       P.rise.set(k, q);
       DIRS.forEach((dir, d) => patch(cells[k], d, 3.7, lv * U, P, 1));
     });
-    films.slice(0, 2).forEach((w, q) => P.hang.push([slot(cells[at(q ? 2 : 0, 3)], q ? 3 : 1, 0, P.lv[at(q ? 2 : 0, 3)], 1), w]));
+    films.slice(0, 4).forEach((w, q) => {
+      const k = at(q % 2 ? 2 : 0, 3 + (q >> 1));
+      P.hang.push([slot(cells[k], q % 2 ? 3 : 1, 0, P.lv[k], 1), w]);
+    });
     return P;
   }
   let theRoad = null;

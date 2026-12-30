@@ -1,0 +1,54 @@
+/* My Star. Standard page; the curve of years is prefixed ms-. */
+.ms-years__plot {
+  position: relative;
+  height: clamp(220px, 28vw, 400px);
+}
+
+.ms-years__plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ms-years__plot path {
+  fill: none;
+  stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
+}
+
+.ms-years__line {
+  stroke-width: 2px;
+}
+
+.ms-years__flash {
+  stroke-width: 1px;
+  opacity: 0.3;
+}
+
+.ms-years__y {
+  position: absolute;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-years__x {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 600px) {
+  .ms-years__y {
+    font-size: 11px;
+  }
+
+  /* 2000, 1993 and 1990 would run into the line and each other */
+  .ms-years__y:nth-of-type(3),
+  .ms-years__y:nth-of-type(4),
+  .ms-years__y:nth-of-type(5) {
+    display: none;
+  }
+}
