@@ -8,6 +8,11 @@
 // The copied files are served, never run during the build. A private app
 // repository needs a token with read access in APPS_TOKEN (on the deploy, the
 // repository secret of that name).
+//
+// Fields in apps.json: "subdir" publishes that folder of the repository instead
+// of its root; "also" adds other folders of the repository beside it; "lists"
+// writes a JSON list of the files in a folder, for an app whose own local
+// server answers that request ({ "api/scores": "scores" }); "drop" removes files.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -33,18 +38,23 @@ for (const app of apps) {
       recursive: true,
       filter: (src) => path.basename(src) !== ".git",
     });
+    for (const dir of app.also || []) fs.cpSync(path.resolve(root, app.local, dir), path.join(dest, dir), { recursive: true });
     console.log(`${app.name}: copied from ${path.join(app.local, app.subdir || "")}`);
   } else {
     try {
       const args = ["clone", "--quiet", "--depth", "1"];
       if (app.ref) args.push("--branch", app.ref);
+      // "also" names every folder that is needed, so a large repository is not downloaded whole
+      if (app.also) args.push("--filter=blob:none", "--sparse");
       // run from outside this repository, so its git settings (on the deploy, a
       // token for this repository only) are not sent to the app's repository
-      execFileSync("git", [...args, withToken(app.repo), dest], {
+      const git = {
         cwd: os.tmpdir(),
         stdio: ["ignore", "inherit", "pipe"],
         env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-      });
+      };
+      execFileSync("git", [...args, withToken(app.repo), dest], git);
+      if (app.also) execFileSync("git", ["-C", dest, "sparse-checkout", "set", app.subdir, ...app.also], git);
       const sha = execFileSync("git", ["-C", dest, "rev-parse", "--short", "HEAD"]).toString().trim();
       fs.rmSync(path.join(dest, ".git"), { recursive: true, force: true });
       console.log(`${app.name}: ${app.repo} @ ${sha}`);
@@ -61,10 +71,19 @@ for (const app of apps) {
     if (!fs.existsSync(built)) throw new Error(`${app.name}: no ${app.subdir}/ in ${app.repo}; has the build been committed and pushed?`);
     fs.rmSync(tmp, { recursive: true, force: true });
     fs.renameSync(built, tmp);
+    for (const dir of app.also || []) fs.renameSync(path.join(dest, dir), path.join(tmp, dir));
     fs.rmSync(dest, { recursive: true, force: true });
     fs.renameSync(tmp, dest);
   }
   for (const name of app.drop || []) fs.rmSync(path.join(dest, name), { recursive: true, force: true });
+  for (const [file, dir] of Object.entries(app.lists || {})) {
+    const files = fs.readdirSync(path.join(dest, dir), { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile() && !f.name.startsWith("."))
+      .map((f) => path.relative(path.join(dest, dir), path.join(f.parentPath, f.name)).split(path.sep).join("/"))
+      .sort();
+    fs.mkdirSync(path.dirname(path.join(dest, file)), { recursive: true });
+    fs.writeFileSync(path.join(dest, file), JSON.stringify(files));
+  }
   // an app repository without its page (an unpushed commit, a wrong branch) would
   // otherwise publish an empty folder and a broken play button
   if (!fs.existsSync(path.join(dest, "index.html"))) {

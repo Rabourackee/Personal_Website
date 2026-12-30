@@ -58,5 +58,28 @@
       "package.json",
       "dist"
     ]
+  },
+  {
+    "name": "Virtual Orchestra",
+    "repo": "https://github.com/Rabourackee/virtual-orchestra.git",
+    "ref": "main",
+    "local": "../virtual-orchestra",
+    "subdir": "app",
+    "also": ["scores"],
+    "lists": { "api/scores": "scores" },
+    "path": "play/virtual-orchestra",
+    "drop": [
+      "server.mjs",
+      "launch.mjs",
+      "package.json",
+      "inst.html",
+      "pose.html",
+      "render.html",
+      "view.html",
+      "js/render.js",
+      "lib/addons/libs",
+      "lib/addons/postprocessing",
+      "lib/addons/shaders"
+    ]
   }
 ]
