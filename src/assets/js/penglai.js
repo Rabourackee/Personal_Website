@@ -37,6 +37,25 @@
     if (e.key === "ArrowLeft") show(at - 1);
     if (e.key === "ArrowRight") show(at + 1);
   });
+  // A click on the empty space closes it. The img box fills its column and the
+  // picture is fitted inside, so the bands beside the picture count as empty.
+  function empty(e) {
+    if (e.target === img) {
+      if (!img.naturalWidth) return false;
+      var r = img.getBoundingClientRect();
+      var k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      return Math.abs(e.clientX - (r.left + r.right) / 2) > img.naturalWidth * k / 2 ||
+        Math.abs(e.clientY - (r.top + r.bottom) / 2) > img.naturalHeight * k / 2;
+    }
+    return !e.target.closest("p, .pl-view__nav");
+  }
+  // the press must start there too, so selecting text never closes it
+  var pressed = false;
+  view.addEventListener("pointerdown", function (e) { pressed = empty(e); });
+  view.addEventListener("click", function (e) {
+    if (pressed && empty(e)) view.close();
+    pressed = false;
+  });
   view.addEventListener("close", function () { arts[at].focus(); });
 
   var verb = document.querySelector(".pl-hint__verb");
