@@ -22,7 +22,7 @@
   align-items: start;
 }
 
-.pl-text > img {
+.pl-text > picture > img {
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
@@ -360,4 +360,9 @@
 .pl-list li {
   padding: 10px 0;
   border-top: 1px solid var(--line);
+}
+
+/* the film poster sits in a <picture>; let the img fill the frame itself */
+.app-frame picture {
+  display: contents;
 }

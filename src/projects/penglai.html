@@ -63,8 +63,10 @@ passages:
 {#-
   Source: the write-up "蓬莱仙境模型：考据与设计说明" (Claude Docs, 2026-12-22)
   and D:\Documents\Claude project files\蓬莱仙境. Stills are views from the
-  film, rendered again in 4K in the cloud project; each has a 1600 px copy
-  (-1600.webp) for small screens. p-jar and cover are cropped from film-poster.
+  film, rendered again in 4K in the cloud project (WebP q90 on the branch
+  penglai-4k). The page serves them as AVIF q78 4:4:4 in several widths, which
+  shows no difference at full size; -1600.webp is for browsers without AVIF.
+  p-jar and cover are cropped from film-poster.
   The passages were checked against zh.wikisource.org. The Chinese font is a
   subset: see assets/fonts/penglai/fonts.css.
 -#}
@@ -72,8 +74,9 @@ passages:
 <p class="lbl">{{ n }}</p>
 <span class="heading-3">{{ title }}</span>
 </div>{% endmacro %}
+{% macro still(img, sizes, w, h, alt, widths, lazy = true) %}<picture><source type="image/avif" srcset="{% for x in widths %}/media/penglai/{{ img }}-{{ x }}.avif {{ x }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="{{ sizes }}"><img class="media" src="/media/penglai/{{ img }}-1600.webp" width="{{ w }}" height="{{ h }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async"></picture>{% endmacro %}
 {% macro wide(img, alt, cap) %}<figure class="wide-fig">
-<img class="media" src="/media/penglai/{{ img }}.webp" srcset="/media/penglai/{{ img }}-1600.webp 1600w, /media/penglai/{{ img }}.webp 3840w" sizes="100vw" width="3840" height="2160" alt="{{ alt }}" loading="lazy" decoding="async">
+{{ still(img, "94vw", 3840, 2160, alt, [1600, 2880, 3840]) }}
 <figcaption class="caption">{{ cap }}</figcaption>
 </figure>{% endmacro %}
 {% macro ref(img, page, by, alt, place, use) %}<li><a href="{{ page }}" target="_blank" rel="noopener" title="{{ by }}"><img src="/media/penglai/ref-{{ img }}.webp" width="480" height="360" alt="{{ alt }}" loading="lazy" decoding="async"></a><span class="pl-refs__place">{{ place }}</span><span class="pl-refs__use">{{ use }}</span></li>{% endmacro %}
@@ -99,7 +102,7 @@ passages:
 
 <figure class="app app--film" data-app="https://www.youtube-nocookie.com/embed/u0PUvnggxZk?autoplay=1&amp;rel=0&amp;playsinline=1" data-allow="autoplay; encrypted-media; fullscreen; picture-in-picture" data-title="Penglai, the film">
   <div class="app-frame">
-    <img src="/media/penglai/film-poster.webp" srcset="/media/penglai/film-poster-1600.webp 1600w, /media/penglai/film-poster.webp 3840w" sizes="100vw" width="3840" height="2160" alt="An island like a jar in a sea of cloud: a crown of stone peaks, a gilded palace on the flat top below them, red bridges to smaller rocks" decoding="async">
+    {{ still("film-poster", "94vw", 3840, 2160, "An island like a jar in a sea of cloud: a crown of stone peaks, a gilded palace on the flat top below them, red bridges to smaller rocks", [1600, 2880, 3840], false) }}
     <button type="button" class="app-play" hidden>play the film</button>
   </div>
   <figcaption class="app-bar"><span class="lbl">film · 30 s</span><a class="go go--accent" href="https://youtu.be/u0PUvnggxZk" target="_blank" rel="noopener">watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
@@ -115,7 +118,7 @@ passages:
 <div class="pl-texts">
 {%- for p in passages %}
 <article class="pl-text">
-  <img class="media" src="/media/penglai/{{ p.img }}.webp" srcset="/media/penglai/{{ p.img }}-1600.webp 1600w, /media/penglai/{{ p.img }}.webp {{ 3240 if p.img == "p-jar" else 3840 }}w" sizes="(max-width: 1100px) 100vw, 58vw" width="1200" height="800" alt="{{ p.alt }}" loading="lazy" decoding="async">
+  {{ still(p.img, "(max-width: 1100px) 94vw, 53vw", 1200, 800, p.alt, [1600, 2080, 2880, 3240 if p.img == "p-jar" else 3840]) }}
   <div class="pl-text__words">
     <blockquote class="pl-text__zh" lang="zh-Hant">{{ p.zh }}</blockquote>
     <div class="pl-text__en">
