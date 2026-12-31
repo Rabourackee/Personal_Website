@@ -62,7 +62,7 @@
   {
     "name": "Virtual Orchestra",
     "repo": "https://github.com/Rabourackee/virtual-orchestra.git",
-    "ref": "claude/project-thread-hpah3r",
+    "ref": "main",
     "local": "../virtual-orchestra",
     "subdir": "app",
     "also": ["scores"],
